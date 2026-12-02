@@ -159,7 +159,9 @@ class Register():
             if self._globcfg is not None:
                 bf.set_globcfg(self._globcfg)
             # check name uniqueness
-            if utils.cmp_name(bf.name, self._globcfg) in [utils.cmp_name(name, self._globcfg) for name in self.bitfield_names]:
+            bitfield_names = [utils.cmp_name(name, self._globcfg)
+                              for name in self.bitfield_names]
+            if utils.cmp_name(bf.name, self._globcfg) in bitfield_names:
                 raise MarauderError("Bit field with name '%s' is already present in '%s' register!" %
                                    (bf.name, self.name))
             # check fields overlapping, same rules as in validate()

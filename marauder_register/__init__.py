@@ -8,6 +8,17 @@ It generates HDL code, documentation and other artifacts from CSR map descriptio
 __title__ = "marauder"
 __description__ = "Control and status register (CSR) map generator for HDL projects."
 
+__all__ = [
+    "__version__",
+    "config",
+    "MarauderError",
+    "EnumValue",
+    "BitField",
+    "Register",
+    "RegisterMap",
+    "generators",
+]
+
 from ._version import version as __version__
 
 from . import config

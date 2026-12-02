@@ -28,15 +28,17 @@ Check that everything is working:
 Code style
 ==========
 
-`PEP 8 Speaks <https://github.com/OrkoHunter/pep8speaks/>`_ is added to automatically review Python code style over Pull Requests.
+Python code style is checked with `Ruff <https://docs.astral.sh/ruff/>`_ in CI.
+The configuration is in ``pyproject.toml``: line length 120, Python 3.8
+target, and the ``E4``/``E7``/``E9``/``F`` rules plus ``E501``.
 
-Linter settings:
+Install Ruff (it is also part of the test extras) and run it before
+committing:
 
-* Linter: pycodestyle
-* Max line length: 120
-* Errors and warnings to ignore: W504, E402, E731, C406, E741
+::
 
-You can also install `PEP8 Git Commit Hook <https://gist.github.com/esynr3z/206e164023a794eb0c96d827de31bd49>`_ and code style will be checked before any commit.
+    python3 -m pip install -U ruff
+    ruff check .
 
 Testing
 =======

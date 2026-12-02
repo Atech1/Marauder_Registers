@@ -111,15 +111,19 @@ def validate_globcfg(globcfg):
     address_increment_alowed = ['none', 'data_width']
     if (globcfg.get("address_increment") not in address_increment_alowed and
             not utils.is_non_neg_int(globcfg.get("address_increment"))):
-        raise MarauderError("Wrong value for 'address_increment'='%s'. Must be one of this: %s or a non negative integer." % (
-            globcfg.get("address_increment"), address_increment_alowed))
+        raise MarauderError(
+            "Wrong value for 'address_increment'='%s'. "
+            "Must be one of this: %s or a non negative integer." % (
+                globcfg.get("address_increment"), address_increment_alowed))
 
     # address_alignment
     address_alignment_alowed = ['none', 'data_width']
     if (globcfg.get("address_alignment") not in address_alignment_alowed and
             not utils.is_non_neg_int(globcfg.get("address_alignment"))):
-        raise MarauderError("Wrong value for 'address_alignment'='%s'. Must be one of this: %s or a non negative integer." % (
-            globcfg.get("address_alignment"), address_alignment_alowed))
+        raise MarauderError(
+            "Wrong value for 'address_alignment'='%s'. "
+            "Must be one of this: %s or a non negative integer." % (
+                globcfg.get("address_alignment"), address_alignment_alowed))
 
     # force_name_case
     force_name_case_allowed = ['lower', 'upper', 'none']

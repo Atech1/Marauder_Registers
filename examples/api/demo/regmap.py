@@ -3,7 +3,7 @@
 
 """ Create register map and generate outputs with Marauder library
 """
-from marauder_register import BitField, Register, RegisterMap, EnumValue, generators, config, MarauderError
+from marauder_register import BitField, Register, RegisterMap, EnumValue, generators, config
 
 # global configuration
 globcfg = config.default_globcfg()

@@ -3,7 +3,7 @@
 
 """ Create custom generator
 """
-from marauder_register import RegisterMap, generators
+from marauder_register import generators
 
 
 class CsvGenerator(generators.Generator, generators.Jinja2):

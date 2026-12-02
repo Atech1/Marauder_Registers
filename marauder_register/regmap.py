@@ -110,8 +110,9 @@ class RegisterMap():
             raise MarauderError("Register '%s' with no address is not allowed to be the first register in a map!" %
                                (reg.name))
         if self.globcfg['address_increment'] == 'none':
-            raise MarauderError("Register '%s' with no address is not allowed when address auto increment is disabled!" %
-                               (reg.name))
+            raise MarauderError(
+                "Register '%s' with no address is not allowed when address auto increment is disabled!" %
+                (reg.name))
 
         prev_addr = self.regs[-1].address
 
@@ -148,8 +149,9 @@ class RegisterMap():
                 # a register is not conflicting with itself (the case during full map validation)
                 continue
             if r.address == reg.address:
-                raise MarauderError("Register '%s' with address '%d' conflicts with register '%s' with the same address!" %
-                                   (reg.name, reg.address, r.name))
+                raise MarauderError(
+                    "Register '%s' with address '%d' conflicts with register '%s' with the same address!" %
+                    (reg.name, reg.address, r.name))
 
     def _check_dwidth(self, reg):
         """Check that bit fields of a register fit into interface data width.
@@ -182,7 +184,9 @@ class RegisterMap():
             # bind a global configuration to the register and all objects inside it
             reg.set_globcfg(self.globcfg)
             # check name uniqueness
-            if utils.cmp_name(reg.name, self.globcfg) in [utils.cmp_name(name, self.globcfg) for name in self.reg_names]:
+            reg_names = [utils.cmp_name(name, self.globcfg)
+                         for name in self.reg_names]
+            if utils.cmp_name(reg.name, self.globcfg) in reg_names:
                 raise MarauderError("Register with name '%s' is already present!" % (reg.name))
             # check bit fields vs interface data width, same rules as in validate()
             self._check_dwidth(reg)
