@@ -41,13 +41,13 @@ Marauder workflow is clean and straight-forward:
 
 * describe your register map in one of the supported formats (check this :ref:`page <regmap>` to get more details)
 * create configuration file ``csrconfig`` (configuration file is explained :ref:`here <config>`)
-* run ``marauder`` to generate all needed artifacts
+* run ``Marauder-register`` to generate all needed artifacts
 
 Good point for start is to generate templates. For example, to generate YAML register map template just run:
 
 .. code-block:: bash
 
-    marauder -t yaml
+    Marauder-register -t yaml
 
 You will have the following catalog structure:
 
@@ -56,29 +56,29 @@ You will have the following catalog structure:
     ./csrconfig
     ./regs.yaml
 
-To get all the generation artifacts simply run marauder_register:
+To get all the generation artifacts simply run ``Marauder-register``:
 
 .. code-block:: bash
 
-    marauder
+    Marauder-register
 
-You can run marauder from other directory. For example, if your configuration file is under ``project/ip-core/csrconfig``:
+You can run ``Marauder-register`` from other directory. For example, if your configuration file is under ``project/ip-core/csrconfig``:
 
 .. code-block:: bash
 
-    marauder project/ip-core
+    Marauder-register project/ip-core
 
 If your ``csrconfig`` has other name you can try this:
 
 .. code-block:: bash
 
-    marauder -c my.csrconfig
+    Marauder-register -c my.csrconfig
 
 If your ``csrconfig`` has no definition for the register map path you can specify it explicitly:
 
 .. code-block:: bash
 
-    marauder -r uart.txt
+    Marauder-register -r uart.txt
 
 Using the API
 =============
@@ -95,4 +95,4 @@ More information about internal classes can be found in the API section:
 Examples
 ========
 
-Check the `examples <../examples>`_ directory to see how marauder works.
+Check the `examples <../examples>`_ directory to see how Marauder works.

@@ -1,5 +1,6 @@
-## Unreleased
+## 1.2.0 (2026-12-02)
 
+* **Breaking:** the CLI executable is renamed from `marauder` to `Marauder-register`. The distribution name (`marauder-register`) and the import package (`marauder_register`) are unchanged
 * Added the `CocotbBench` generator and the default `[regs_tb]` target: it emits a cocotb testbench with one test per register for the generated Local Bus, APB, AXI-Lite or Avalon-MM register map
 * Moved the reusable cocotb BFMs, reset/clock handling and register checks to `marauder_register.cocotb_bench`; the repository HDL tests now use the same package module
 * HDL bench tests (`tests/hdl`) now use [cocotb](https://www.cocotb.org/) instead of SystemVerilog testbenches driven by ModelSim/Vivado
@@ -8,6 +9,8 @@
 * Validation now runs with GHDL and NVC for VHDL; the CI no longer installs ModelSim
 * Replaced PEP 8 Speaks with Ruff; `ruff check .` now runs in CI and enforces a 120-character line length
 * Fixed VHDL generation for the `lb` interface: `wready`/`rvalid` output ports were read internally, which is illegal in VHDL-93
+* Distribution metadata now points to the `Atech1/Marauder_Registers` repository, and the README uses absolute links so it renders correctly on PyPI
+* Added a manual `Publish to TestPyPI` workflow and documented the release secrets
 
 ### Known issues
 

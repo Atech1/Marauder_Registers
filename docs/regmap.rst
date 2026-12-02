@@ -190,7 +190,7 @@ YAML example:
             hardware: f
             enums: []
 
-More detailed example can be found in the `repository <https://github.com/esynr3z/corsair/tree/master/examples/regmap_yaml>`__.
+More detailed example can be found in the `repository <https://github.com/Atech1/Marauder_Registers/tree/master/examples/regmap_yaml>`__.
 
 JSON
 ----
@@ -254,7 +254,7 @@ JSON example is bit more verbose than YAML, but it is still the same register ma
         ]
     }
 
-More detailed example can be found in the `repository <https://github.com/esynr3z/corsair/tree/master/examples/regmap_json>`__.
+More detailed example can be found in the `repository <https://github.com/Atech1/Marauder_Registers/tree/master/examples/regmap_json>`__.
 
 TXT
 ---
@@ -275,4 +275,4 @@ It is much simpler than JSON/YAML formats, but it is just enough for many applic
 * Only one bit field per register is allowed. Columns Address, Name, Description store CSR attributes. Columns Width, Access, Hardware, Reset - bit field ones. LSB for this single bit field is always 0.
 * No enums
 
-More detailed example can be found in the `repository <https://github.com/esynr3z/corsair/tree/master/examples/regmap_txt>`__.
+More detailed example can be found in the `repository <https://github.com/Atech1/Marauder_Registers/tree/master/examples/regmap_txt>`__.

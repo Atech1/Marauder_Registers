@@ -7,7 +7,7 @@ LocalBus
 LocalBus is a custom bus interface. You can use it for your register map, hovewer, it was designed specially
 to simplify integrating more common bus interfaces to register map. It acts as internal "virtual" interface.
 
-In fact, all other supported buses (APB, AXI-Lite and etc.) in marauder are nothing more than just bridges to LocalBus interface
+In fact, all other supported buses (APB, AXI-Lite and etc.) in Marauder are nothing more than just bridges to LocalBus interface
 under the hood.
 
 Signals

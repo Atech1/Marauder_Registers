@@ -32,7 +32,7 @@ The generated testbench uses the global ``data_width``, ``address_width`` and
 ``register_reset`` settings. Generate the HDL and the testbench from the same
 ``csrconfig`` so that the two stay in sync.
 
-The templates created by ``marauder -t`` already include a ``[regs_tb]``
+The templates created by ``Marauder-register -t`` already include a ``[regs_tb]``
 section using ``interface = axil``. Change it if your HDL target uses another
 interface.
 

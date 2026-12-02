@@ -8,12 +8,12 @@
 >
 > Bug reports, feature requests and pull requests are all welcome here. Huge thanks to [@esynr3z](https://github.com/esynr3z) for building Corsair in the first place — Marauder exists entirely on that foundation, and the original MIT license and attribution are retained.
 
-![marauder_logo](docs/img/logo.png)
+![marauder_logo](https://raw.githubusercontent.com/Atech1/Marauder_Registers/master/docs/img/logo.png)
 
 
 Marauder is a tool that makes it easy to create and maintain control and status register (CSR) map for any HDL project. It allows you to describe your register map in a single file and then generate HDL code, headers, documentation and other things. This effectively eliminates any mismatches between hardware, software and documentation of your IP-core.
 
-![marauder_flow](docs/img/marauder_flow.png)
+![marauder_flow](https://raw.githubusercontent.com/Atech1/Marauder_Registers/master/docs/img/marauder_flow.png)
 
 ## Features
 
@@ -23,10 +23,10 @@ Marauder is a tool that makes it easy to create and maintain control and status 
 - Documentation generation: Markdown, AsciiDoc
 - Generation of software-related files: C header, Python module
 - Extensibility: support of external file generators
-- API: creation of custom workflow with marauder API
+- API: creation of custom workflow with Marauder API
 - Verification: generated cocotb testbench with per-register tests
 
-The documentation is in the [docs](docs/index.rst) directory of this repository (Sphinx sources).
+The documentation is in the [docs](https://github.com/Atech1/Marauder_Registers/blob/master/docs/index.rst) directory of this repository (Sphinx sources).
 
 ## Install
 
@@ -44,7 +44,7 @@ python3 -m pip install -U marauder-register
 The best way to start is to create templates. You can create one for a register map in a format you like (choose onе from `json`, `yaml`, `txt`) :
 
 ```sh
-marauder -t yaml
+Marauder-register -t yaml
 ```
 
 This generates two files: one for register map in the format specified `regs.yaml`, and other for configuration - `csrconfig`.
@@ -76,7 +76,7 @@ regmap:
             value: 2
 ```
 
-To know more about registers, bit fields and their attributes please check the [Register map](docs/regmap.rst) documentation page.
+To know more about registers, bit fields and their attributes please check the [Register map](https://github.com/Atech1/Marauder_Registers/blob/master/docs/regmap.rst) documentation page.
 
 Marauder is configuration-file-oriented tool. By default, it uses INI configuration file `csrconfig`. It specifies all the things needed for generation - input register map file, global parameters and output files (also called targets). It may looks like this:
 
@@ -96,12 +96,12 @@ path = regs.h
 generator = CHeader
 ```
 
-Check the [Configuration file](docs/config.rst) page to get more details about `csrconfig` and the [Introduction](docs/introduction.rst) page to get general information about workflow.
+Check the [Configuration file](https://github.com/Atech1/Marauder_Registers/blob/master/docs/config.rst) page to get more details about `csrconfig` and the [Introduction](https://github.com/Atech1/Marauder_Registers/blob/master/docs/introduction.rst) page to get general information about workflow.
 
-`csrconfig` also acts like a build script for marauder, so just run in the directory with `csrconfig` file:
+`csrconfig` also acts like a build script for Marauder, so just run in the directory with `csrconfig` file:
 
 ```sh
-marauder
+Marauder-register
 ```
 
 And then all the magic happens.
@@ -109,7 +109,7 @@ And then all the magic happens.
 There are some additional options for overriding working directory, register map or configuration file - to get help simply run
 
 ```sh
-marauder -h
+Marauder-register -h
 ```
 
 If you looking for some more examples please check `examples` folder.
@@ -126,14 +126,14 @@ interface = axil
 generator = CocotbBench
 ```
 
-Then run `marauder` as usual. The generated module contains one cocotb test
+Then run `Marauder-register` as usual. The generated module contains one cocotb test
 per register and can be run with the cocotb runner or a cocotb Makefile.
-See the [Generated testbenches](docs/cocotb.rst) documentation for the full
+See the [Generated testbenches](https://github.com/Atech1/Marauder_Registers/blob/master/docs/cocotb.rst) documentation for the full
 workflow and limitations.
 
 ## Development
 
-Please follow the [Developer's Guide](docs/contributing.rst).
+Please follow the [Developer's Guide](https://github.com/Atech1/Marauder_Registers/blob/master/docs/contributing.rst).
 
 ### HDL bench tests (cocotb)
 
@@ -177,6 +177,6 @@ GHDL and NVC for VHDL.
 
 ## License
 
-Marauder is licensed under [MIT License](LICENSE.txt).
+Marauder is licensed under [MIT License](https://github.com/Atech1/Marauder_Registers/blob/master/LICENSE.txt).
 
 Corsair, the tool Marauder is forked from, was created by [@esynr3z](https://github.com/esynr3z) and is licensed under the MIT license as well.

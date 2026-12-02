@@ -6,7 +6,7 @@ Configuration file
 
 Marauder uses simple flat INI configuration file called ``csrconfig``. It is used for the two things:
 
-- to pass global parameters to marauder
+- to pass global parameters to Marauder
 - to specify all generation targets with their attributes
 
 Example of csrconfig is below:
@@ -121,8 +121,8 @@ Or to use custom created one:
     [target]
     generator = custom_generator.py::MyCustomGenerator
 
-If you are interesting in expanding marauder functionality, there is the `example <https://github.com/esynr3z/corsair/tree/master/examples/custom_generator>`_ of how to build your own
-generator and use it with marauder CLI.
+If you are interesting in expanding Marauder functionality, there is the `example <https://github.com/Atech1/Marauder_Registers/tree/master/examples/custom_generator>`_ of how to build your own
+generator and use it with Marauder CLI.
 
 Generators
 ==========

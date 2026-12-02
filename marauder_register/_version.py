@@ -7,4 +7,4 @@ Single source of truth for the version: it is read by 'marauder_register/__init_
 referenced by 'pyproject.toml' and embedded into generated files.
 """
 
-version = '1.1.0'
+version = '1.2.0'

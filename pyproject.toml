@@ -11,6 +11,9 @@ authors = [
     { name = "Marauder Maintainer" },
     { name = "esynr3z" },
 ]
+maintainers = [
+    { name = "Atech1" },
+]
 keywords = ["fpga", "hdl", "verilog", "vhdl", "csr", "register-map", "bitfield"]
 dynamic = ["version"]
 requires-python = ">=3.8"
@@ -26,6 +29,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Embedded Systems",
     "Topic :: Software Development :: Code Generators",
 ]
@@ -44,11 +48,14 @@ test = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/esynr3z/corsair"
-Documentation = "https://github.com/esynr3z/corsair/tree/master/docs"
+Homepage = "https://github.com/Atech1/Marauder_Registers"
+Documentation = "https://github.com/Atech1/Marauder_Registers/tree/master/docs"
+Source = "https://github.com/Atech1/Marauder_Registers"
+Issues = "https://github.com/Atech1/Marauder_Registers/issues"
+Changelog = "https://github.com/Atech1/Marauder_Registers/blob/master/CHANGELOG.md"
 
 [project.scripts]
-marauder = "marauder_register.__main__:main"
+"Marauder-register" = "marauder_register.__main__:main"
 
 [tool.setuptools.dynamic]
 version = { attr = "marauder_register._version.version" }

@@ -22,8 +22,7 @@ Check that everything is working:
 
 ::
 
-    python3 -m marauder_register --help
-
+    Marauder-register --help
 
 Code style
 ==========
@@ -82,6 +81,42 @@ Run tests for docstrings:
 ::
 
     pytest --doctest-modules marauder_register
+
+Publishing
+==========
+
+Releases are published to PyPI by ``.github/workflows/publish-on-release.yml``
+when a ``v*`` tag is pushed. The workflow uses PyPI Trusted Publishing, so no
+API token secret is required. Configure a trusted publisher on PyPI for:
+
+* owner: ``Atech1``
+* repository: ``Marauder_Registers``
+* workflow: ``publish-on-release.yml``
+
+Make sure the version in ``marauder_register/_version.py`` matches the tag
+before pushing it.
+
+TestPyPI uses a separate trusted publisher for
+``.github/workflows/publish-testpypi.yml``. To dry-run a release, run the
+**Publish to TestPyPI** workflow manually from GitHub Actions. TestPyPI does
+not allow reusing a version, so use a dev or release-candidate version if the
+current version was already uploaded.
+
+If the trusted publisher was configured with a GitHub environment, add the
+matching ``environment:`` entry to the job (for example ``pypi`` or
+``testpypi``). The current workflows assume no environment.
+
+Install a TestPyPI build with:
+
+::
+
+    python3 -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple marauder-register
+
+Check that the installed executable reports the expected version:
+
+::
+
+    Marauder-register --version
 
 Documentation
 =============

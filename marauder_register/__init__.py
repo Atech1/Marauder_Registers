@@ -5,7 +5,7 @@
 It generates HDL code, documentation and other artifacts from CSR map description file.
 """
 
-__title__ = "marauder"
+__title__ = "Marauder-register"
 __description__ = "Control and status register (CSR) map generator for HDL projects."
 
 __all__ = [
