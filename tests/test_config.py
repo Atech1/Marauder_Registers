@@ -5,7 +5,7 @@
 """
 
 import pytest
-from marauder import config, MarauderError, RegisterMap
+from marauder_register import config, MarauderError, RegisterMap
 
 
 def test_csrconfig(tmpdir):

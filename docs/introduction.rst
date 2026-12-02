@@ -21,7 +21,7 @@ Features
 * Documentation generation: Markdown, AsciiDoc
 * Generation of software-related files: C header, Python module
 * Extensibility: support of external file generators
-* API: creation of custom workflow with marauder API
+* API: creation of custom workflow with `marauder_register` API
 
 
 Installing
@@ -31,7 +31,7 @@ Install the latest stable version from pypi:
 
 ::
 
-    python3 -m pip install -U marauder
+    python3 -m pip install -U marauder-register
 
 Using the CLI
 =============
@@ -55,7 +55,7 @@ You will have the following catalog structure:
     ./csrconfig
     ./regs.yaml
 
-To get all the generation artifacts simply run marauder:
+To get all the generation artifacts simply run marauder_register:
 
 .. code-block:: bash
 
@@ -82,7 +82,7 @@ If your ``csrconfig`` has no definition for the register map path you can specif
 Using the API
 =============
 
-You can use marauder classes to build your own workflow inside a Python script.
+You can use `marauder_register` classes to build your own workflow inside a Python script.
 Demonstration of this can be found `here <../examples/api/demo>`_.
 
 More information about internal classes can be found in the API section:

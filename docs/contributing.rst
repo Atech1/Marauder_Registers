@@ -22,7 +22,7 @@ Check that everything is working:
 
 ::
 
-    python3 -m marauder --help
+    python3 -m marauder_register --help
 
 
 Code style
@@ -60,7 +60,7 @@ Run tests for docstrings:
 
 ::
 
-    pytest --doctest-modules marauder
+    pytest --doctest-modules marauder_register
 
 Documentation
 =============

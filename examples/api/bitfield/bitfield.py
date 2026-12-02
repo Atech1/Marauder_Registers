@@ -5,7 +5,7 @@
 """
 
 import copy
-from marauder import BitField, EnumValue
+from marauder_register import BitField, EnumValue
 
 # create bitfield
 bf_cnt = BitField('CNT', 'Counter value', lsb=8, width=32, reset=0xFFFF, access='rw', hardware='o')

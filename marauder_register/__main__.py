@@ -8,7 +8,7 @@ import sys
 import os
 import argparse
 from pathlib import Path
-import marauder
+import marauder_register
 from . import utils
 from .exceptions import MarauderError
 from contextlib import contextmanager
@@ -37,11 +37,11 @@ class ArgumentParser(argparse.ArgumentParser):
 
 def parse_arguments():
     """Parse and validate arguments."""
-    parser = ArgumentParser(prog=marauder.__title__,
-                            description=marauder.__description__)
+    parser = ArgumentParser(prog=marauder_register.__title__,
+                            description=marauder_register.__description__)
     parser.add_argument('-v', '--version',
                         action='version',
-                        version='%(prog)s v' + marauder.__version__)
+                        version='%(prog)s v' + marauder_register.__version__)
     parser.add_argument(metavar='WORKDIR',
                         nargs='?',
                         dest='workdir_path',
@@ -67,36 +67,36 @@ def parse_arguments():
 def generate_templates(format):
     print("... templates format: '%s'" % format)
     # global configuration
-    globcfg = marauder.config.default_globcfg()
+    globcfg = marauder_register.config.default_globcfg()
     globcfg['data_width'] = 32
     globcfg['address_width'] = 16
     globcfg['register_reset'] = 'sync_pos'
 
     # targets
     targets = {}
-    targets.update(marauder.generators.Verilog(path="hw/regs.v").make_target('v_module'))
-    targets.update(marauder.generators.Vhdl(path="hw/regs.vhd").make_target('vhdl_module'))
-    targets.update(marauder.generators.VerilogHeader(path="hw/regs.vh").make_target('v_header'))
-    targets.update(marauder.generators.SystemVerilogPackage(path="hw/regs_pkg.sv").make_target('sv_pkg'))
-    targets.update(marauder.generators.Python(path="sw/regs.py").make_target('py'))
-    targets.update(marauder.generators.CHeader(path="sw/regs.h").make_target('c_header'))
-    targets.update(marauder.generators.Markdown(path="doc/regs.md", image_dir="md_img").make_target('md_doc'))
-    targets.update(marauder.generators.Asciidoc(path="doc/regs.adoc", image_dir="adoc_img").make_target('asciidoc_doc'))
+    targets.update(marauder_register.generators.Verilog(path="hw/regs.v").make_target('v_module'))
+    targets.update(marauder_register.generators.Vhdl(path="hw/regs.vhd").make_target('vhdl_module'))
+    targets.update(marauder_register.generators.VerilogHeader(path="hw/regs.vh").make_target('v_header'))
+    targets.update(marauder_register.generators.SystemVerilogPackage(path="hw/regs_pkg.sv").make_target('sv_pkg'))
+    targets.update(marauder_register.generators.Python(path="sw/regs.py").make_target('py'))
+    targets.update(marauder_register.generators.CHeader(path="sw/regs.h").make_target('c_header'))
+    targets.update(marauder_register.generators.Markdown(path="doc/regs.md", image_dir="md_img").make_target('md_doc'))
+    targets.update(marauder_register.generators.Asciidoc(path="doc/regs.adoc", image_dir="adoc_img").make_target('asciidoc_doc'))
 
     # create templates
     if format == 'txt':
-        rmap = marauder.utils.create_template_simple(globcfg)
+        rmap = marauder_register.utils.create_template_simple(globcfg)
     else:
-        rmap = marauder.utils.create_template(globcfg)
+        rmap = marauder_register.utils.create_template(globcfg)
     # register map template
     if format == 'json':
-        gen = marauder.generators.Json(rmap, path='regs.json', globcfg=globcfg)
+        gen = marauder_register.generators.Json(rmap, path='regs.json', globcfg=globcfg)
         regmap_path = 'regs.json'
     elif format == 'yaml':
-        gen = marauder.generators.Yaml(rmap, path='regs.yaml', globcfg=globcfg)
+        gen = marauder_register.generators.Yaml(rmap, path='regs.yaml', globcfg=globcfg)
         regmap_path = 'regs.yaml'
     elif format == 'txt':
-        gen = marauder.generators.Txt(rmap, path='regs.txt', globcfg=globcfg)
+        gen = marauder_register.generators.Txt(rmap, path='regs.txt', globcfg=globcfg)
         regmap_path = 'regs.txt'
     print("... generate register map file '%s'" % regmap_path)
     gen.generate()
@@ -104,7 +104,7 @@ def generate_templates(format):
     config_path = 'csrconfig'
     globcfg['regmap_path'] = regmap_path
     print("... generate configuration file '%s'" % config_path)
-    marauder.config.write_csrconfig(config_path, globcfg, targets)
+    marauder_register.config.write_csrconfig(config_path, globcfg, targets)
 
 
 def die(msg):
@@ -136,7 +136,7 @@ def app(args):
     # try to read it
     print("... read configuration file '%s'" % config_path)
     try:
-        globcfg, targets = marauder.config.read_csrconfig(config_path)
+        globcfg, targets = marauder_register.config.read_csrconfig(config_path)
     except MarauderError as e:
         die(e)
 
@@ -156,7 +156,7 @@ def app(args):
             die("Can't find register map file '%s'!" % regmap_path)
         # try to read it
         print("... read register map file '%s'" % regmap_path)
-        rmap = marauder.RegisterMap(globcfg)
+        rmap = marauder_register.RegisterMap(globcfg)
         try:
             rmap.read_file(regmap_path)
             print("... validate register map")
@@ -193,7 +193,7 @@ def app(args):
         else:
             gen_name = targets[t]['generator']
             try:
-                gen_obj = getattr(marauder.generators, gen_name)
+                gen_obj = getattr(marauder_register.generators, gen_name)
             except AttributeError:
                 die("Generator '%s' does not exist!" % gen_name)
 

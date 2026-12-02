@@ -4,7 +4,8 @@
 
 The fork of [Corsair](https://github.com/esynr3z/corsair) takes over the maintenance of the frozen 1.x line and is renamed:
 
-* Package, import name and CLI entry point renamed from `corsair` to `marauder`: install with `pip install marauder`, run `marauder` from the command line, import with `import marauder`. There are no compatibility shims - all references have to be renamed once
+* Distribution and package renamed from `marauder` to `marauder-register` / `marauder_register`: install with `pip install marauder-register`, import with `import marauder_register`. The plain `marauder` name on PyPI is taken by an unrelated Unreal Engine tool, hence the suffix; the CLI command stays `marauder`.
+* There are no compatibility shims - all references have to be renamed once
 * Modernized packaging: `pyproject.toml` replaces `setup.py`, version is self-contained (`marauder/_version.py`, no GitPython at build time), minimum Python is 3.8
 * Publish workflow rebuilt on `python -m build` with `twine check` and PyPI upload via the official GitHub action
 

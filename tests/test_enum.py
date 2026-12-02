@@ -5,7 +5,7 @@
 """
 
 import pytest
-from marauder import EnumValue, MarauderError
+from marauder_register import EnumValue, MarauderError
 import copy
 
 

@@ -4,6 +4,6 @@
 Configuration
 =============
 
-.. automodule:: marauder.config
+.. automodule:: marauder_register.config
    :members:
    :undoc-members:

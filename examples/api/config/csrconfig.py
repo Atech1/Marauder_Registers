@@ -4,7 +4,7 @@
 """ Demostration of config API
 """
 
-from marauder import config, generators
+from marauder_register import config, generators
 
 # read csrconfig
 globcfg, targets = config.read_csrconfig("csrconfig")

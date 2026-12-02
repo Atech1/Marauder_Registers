@@ -11,4 +11,4 @@ compatible with code that expected plain ``ValueError`` from the old
 
 
 class MarauderError(ValueError):
-    """Base class for all marauder errors."""
+    """Base class for all marauder_register errors."""

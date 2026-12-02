@@ -5,7 +5,7 @@
 """
 
 import copy
-from marauder import BitField, Register, RegisterMap
+from marauder_register import BitField, Register, RegisterMap
 
 # create
 # register map

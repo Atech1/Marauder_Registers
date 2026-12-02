@@ -4,9 +4,9 @@
 """Output file generators
 
 Generators take a register map and a global configuration (``globcfg``
-dictionary, see :func:`marauder.config.default_globcfg`) explicitly. If no
+dictionary, see :func:`marauder_register.config.default_globcfg`) explicitly. If no
 ``globcfg`` kwarg is provided, then a configuration of the register map
-(:attr:`marauder.RegisterMap.globcfg`) is used. If there is no register map
+(:attr:`marauder_register.RegisterMap.globcfg`) is used. If there is no register map
 either, then default parameters are applied.
 """
 
@@ -27,7 +27,7 @@ class Generator():
     """Base generator class.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param globcfg: Dictionary with global configuration. If not provided, then
         configuration of the register map is used, or default parameters otherwise.
     :type globcfg: dict, None
@@ -158,7 +158,7 @@ class Json(Generator):
     """Dump register map to a JSON file.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param globcfg: Dictionary with global configuration
@@ -185,7 +185,7 @@ class Yaml(Generator):
     """Dump register map to a YAML file.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param globcfg: Dictionary with global configuration
@@ -218,7 +218,7 @@ class Txt(Generator):
     Note: only registers with single bitfield are allowed.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param globcfg: Dictionary with global configuration
@@ -278,7 +278,7 @@ class Verilog(Generator, Jinja2):
     """Create Verilog file with register map.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param read_filler: Numeric value to return if wrong address was read
@@ -321,7 +321,7 @@ class Vhdl(Generator, Jinja2):
     """Create VHDL file with register map.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param read_filler: Numeric value to return if wrong address was read
@@ -364,7 +364,7 @@ class VerilogHeader(Generator, Jinja2):
     """Create Verilog header file with register map defines.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param prefix: Prefix for the all defines. If empty output file name will be used.
@@ -401,7 +401,7 @@ class CHeader(Generator, Jinja2):
     """Create C header file with register map defines.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param prefix: Prefix for the all defines and types. If empty output file name will be used.
@@ -442,7 +442,7 @@ class SystemVerilogPackage(Generator, Jinja2):
     """Create SystemVerilog package with register map parameters.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param prefix: Prefix for the all parameters and types. If empty output file name will be used.
@@ -479,7 +479,7 @@ class LbBridgeVerilog(Generator, Jinja2):
     """Create Verilog file with bridge to Local Bus.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param bridge_type: Bridge protocol. Use one of `axil`, `apb`, `amm`.
@@ -522,7 +522,7 @@ class LbBridgeVhdl(Generator, Jinja2):
     """Create VHDL file with bridge to Local Bus.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param bridge_type: Bridge protocol. Use one of `axil`, `apb`, `amm`.
@@ -565,7 +565,7 @@ class Markdown(Generator, Jinja2, Wavedrom):
     """Create documentation for a register map in Markdown.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param title: Document title
@@ -619,7 +619,7 @@ class Asciidoc(Generator, Jinja2, Wavedrom):
     """Create documentation for a register map in AsciiDoc.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param title: Document title
@@ -673,7 +673,7 @@ class Python(Generator, Jinja2):
     """Create Python file to access register map via some interface.
 
     :param rmap: Register map object
-    :type rmap: :class:`marauder.RegisterMap`
+    :type rmap: :class:`marauder_register.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param globcfg: Dictionary with global configuration

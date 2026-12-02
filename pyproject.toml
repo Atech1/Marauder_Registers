@@ -3,7 +3,7 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "marauder"
+name = "marauder-register"
 description = "Control and status register (CSR) map generator for HDL projects"
 readme = "README.md"
 license = { text = "MIT" }
@@ -40,14 +40,14 @@ Homepage = "https://github.com/esynr3z/corsair"
 Documentation = "https://github.com/esynr3z/corsair/tree/master/docs"
 
 [project.scripts]
-marauder = "marauder.__main__:main"
+marauder = "marauder_register.__main__:main"
 
 [tool.setuptools.dynamic]
-version = { attr = "marauder._version.version" }
+version = { attr = "marauder_register._version.version" }
 
 [tool.setuptools.packages.find]
-include = ["marauder*"]
+include = ["marauder_register*"]
 exclude = ["tests*", "examples*", "docs*"]
 
 [tool.setuptools.package-data]
-marauder = ["templates/*.j2"]
+marauder_register = ["templates/*.j2"]

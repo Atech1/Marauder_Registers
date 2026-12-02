@@ -4,9 +4,9 @@
 """Bit field module tests
 """
 
-from marauder.enum import EnumValue
+from marauder_register.enum import EnumValue
 import pytest
-from marauder import BitField, MarauderError
+from marauder_register import BitField, MarauderError
 import copy
 
 

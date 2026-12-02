@@ -5,7 +5,7 @@
 """
 
 import copy
-from marauder import BitField, MarauderError, Register, RegisterMap, config
+from marauder_register import BitField, MarauderError, Register, RegisterMap, config
 
 # create
 csr_cnt = Register('CNT', 'Counter for some events', 0x10)

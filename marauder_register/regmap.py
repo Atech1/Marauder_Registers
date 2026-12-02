@@ -17,7 +17,7 @@ import yaml
 class RegisterMap():
     """CSR map
 
-    :param globcfg: dictionary with global configuration (see :func:`marauder.config.default_globcfg`).
+    :param globcfg: dictionary with global configuration (see :func:`marauder_register.config.default_globcfg`).
         Missing keys fall back to default values, unknown keys are rejected. If not provided,
         a default configuration is used.
     """

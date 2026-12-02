@@ -5,7 +5,7 @@
 
 Global configuration is not stored as a module state anymore: a valid
 ``globcfg`` dictionary is passed explicitly wherever it is needed
-(:class:`marauder.RegisterMap`, generators) with :func:`default_globcfg`
+(:class:`marauder_register.RegisterMap`, generators) with :func:`default_globcfg`
 used as a source of default values.
 """
 

@@ -5,7 +5,7 @@
 """
 
 import pytest
-from marauder import MarauderError, Register, BitField
+from marauder_register import MarauderError, Register, BitField
 import copy
 
 

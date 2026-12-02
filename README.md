@@ -35,7 +35,7 @@ If there any permissions issues, add `--user` key to the installation scripts.
 To install the latest stable release:
 
 ```sh
-python3 -m pip install -U marauder
+python3 -m pip install -U marauder-register
 ```
 
 ## Quick start

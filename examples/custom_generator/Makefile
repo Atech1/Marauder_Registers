@@ -5,7 +5,7 @@ export PYTHONPATH := ../../.:$(PYTHONPATH)
 all: generate
 
 generate:
-	python3 -m marauder
+	python3 -m marauder_register
 
 clean:
 	@rm -rf *.csv *.v

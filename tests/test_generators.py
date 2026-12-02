@@ -5,7 +5,7 @@
 """
 
 import pytest
-from marauder import RegisterMap, generators, config, utils
+from marauder_register import RegisterMap, generators, config, utils
 
 
 class TestJson:

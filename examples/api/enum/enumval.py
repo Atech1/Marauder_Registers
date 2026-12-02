@@ -5,7 +5,7 @@
 """
 
 import copy
-from marauder import EnumValue
+from marauder_register import EnumValue
 
 # create enum
 enum_a = EnumValue('A', 1, 'A description')

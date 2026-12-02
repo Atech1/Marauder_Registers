@@ -5,8 +5,8 @@ export PYTHONPATH := ../../.:$(PYTHONPATH)
 all: generate
 
 generate:
-	python3 -m marauder -t json
-	python3 -m marauder
+	python3 -m marauder_register -t json
+	python3 -m marauder_register
 
 clean:
 	@rm -rf csrconfig *.json hw doc sw

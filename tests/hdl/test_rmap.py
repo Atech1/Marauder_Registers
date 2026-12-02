@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, '../..')
 import pytest
 from sim import Simulator, CliArgs, path_join, parent_dir
-from marauder import config, generators, RegisterMap, Register, BitField
+from marauder_register import config, generators, RegisterMap, Register, BitField
 
 
 TEST_DIR = parent_dir(__file__)

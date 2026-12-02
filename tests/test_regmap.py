@@ -7,7 +7,7 @@
 import json
 
 import pytest
-from marauder import config, MarauderError, Register, BitField, RegisterMap
+from marauder_register import config, MarauderError, Register, BitField, RegisterMap
 import copy
 
 
