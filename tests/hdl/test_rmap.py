@@ -88,8 +88,8 @@ def gen_rtl(tmpdir, interface, reset, hdl):
     return regmap_path
 
 
-def run_bench(tmpdir, sim, hdl, regmap_path, testcase):
-    """Build the RTL and run one cocotb testcase."""
+def run_bench(tmpdir, sim, hdl, regmap_path, testcase=None, test_module='tb_rmap'):
+    """Build the RTL and run a cocotb test module."""
     build_dir = Path(tmpdir) / 'sim_build'
     top = regmap_path.stem
 
@@ -108,7 +108,7 @@ def run_bench(tmpdir, sim, hdl, regmap_path, testcase):
         always=True,
     )
     runner.test(
-        test_module='tb_rmap',
+        test_module=test_module,
         hdl_toplevel=top,
         testcase=testcase,
         build_dir=str(build_dir),
@@ -143,3 +143,21 @@ def test_rmap(tmp_path, monkeypatch, tb, interface, reset, hdl):
     monkeypatch.setenv('MARAUDER_DATA_WIDTH', str(DATA_WIDTH))
     monkeypatch.setenv('MARAUDER_ADDRESS_WIDTH', str(ADDRESS_WIDTH))
     run_bench(tmp_path, sim, hdl, regmap_path, tb)
+
+
+def test_generated_bench(tmp_path, interface, reset, hdl):
+    """Generate and run a cocotb bench for the register map."""
+    sim = select_simulator(hdl)
+    skip_unavailable(sim, hdl)
+
+    regmap_path = gen_rtl(tmp_path, interface, reset, hdl)
+    globcfg = config.default_globcfg()
+    globcfg['data_width'] = DATA_WIDTH
+    globcfg['address_width'] = ADDRESS_WIDTH
+    globcfg['register_reset'] = reset
+    rmap = make_rmap(globcfg)
+    tb_path = tmp_path / 'regs_tb.py'
+    generators.CocotbBench(rmap, str(tb_path), interface=interface).generate()
+    # Make the generated module importable in the simulator process.
+    sys.path.insert(0, str(tmp_path))
+    run_bench(tmp_path, sim, hdl, regmap_path, test_module=tb_path.stem)

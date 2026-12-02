@@ -138,6 +138,7 @@ Generator                Description
 ``Markdown``             Create documentation for a register map in Markdown
 ``Asciidoc``             Create documentation for a register map in AsciiDoc
 ``Python``               Create Python file with register map
+``CocotbBench``          Create a cocotb testbench for the register map
 ======================== ================================================================
 
 There are even more generators but these ones are normally don't used in ``csrconfig`` file -
@@ -282,3 +283,35 @@ Parameter  Default       Description
 ========== ============= ================================================================
 ``path``   ``regs.py``   Path to the output file
 ========== ============= ================================================================
+
+CocotbBench
+-----------
++---------------+---------------+-----------------------------------------------------+
+| Parameter     | Default       | Description                                         |
++===============+===============+=====================================================+
+| ``path``      | ``regs_tb.py``| Path to the output file                             |
++---------------+---------------+-----------------------------------------------------+
+| ``interface`` | ``axil``      | Register map bus protocol                           |
+|               |               +-----------+-----------------------------------------+
+|               |               | ``axil``  | AXI4-Lite                               |
+|               |               +-----------+-----------------------------------------+
+|               |               | ``amm``   | Avalon-MM                               |
+|               |               +-----------+-----------------------------------------+
+|               |               | ``apb``   | APB4                                    |
+|               |               +-----------+-----------------------------------------+
+|               |               | ``lb``    | Custom LocalBus interface               |
++---------------+---------------+-----------+-----------------------------------------+
+
+The generated module contains one cocotb test case per register and uses the
+reusable bench infrastructure from :mod:`marauder_register.cocotb_bench`.
+It must be run against the HDL generated for the same register map and
+interface. For example, with a cocotb Makefile:
+
+.. code-block:: make
+
+    SIM ?= ghdl
+    TOPLEVEL_LANG ?= vhdl
+    VHDL_SOURCES += $(PWD)/regs.vhd
+    TOPLEVEL = regs
+    MODULE = regs_tb
+    include $(shell cocotb-config --makefiles)/Makefile.sim

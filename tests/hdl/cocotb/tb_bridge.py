@@ -10,7 +10,7 @@ import os
 
 import cocotb
 
-from cocotb_bench import BridgeBench
+from marauder_register.cocotb_bench import BridgeBench
 
 BRIDGE = os.environ.get('MARAUDER_BRIDGE', 'apb')
 RESET = os.environ.get('MARAUDER_RESET', 'sync_pos')

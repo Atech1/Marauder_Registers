@@ -82,6 +82,8 @@ def generate_templates(format):
     targets.update(marauder_register.generators.CHeader(path="sw/regs.h").make_target('c_header'))
     targets.update(marauder_register.generators.Markdown(path="doc/regs.md", image_dir="md_img").make_target('md_doc'))
     targets.update(marauder_register.generators.Asciidoc(path="doc/regs.adoc", image_dir="adoc_img").make_target('asciidoc_doc'))
+    targets.update(marauder_register.generators.CocotbBench(
+        path="tb/regs_tb.py", interface="axil").make_target('regs_tb'))
 
     # create templates
     if format == 'txt':

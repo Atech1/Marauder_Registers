@@ -131,3 +131,11 @@ LbBridgeVhdl
    :undoc-members:
    :inherited-members:
    :show-inheritance:
+
+CocotbBench
+===========
+.. autoclass:: marauder_register.generators.CocotbBench
+   :members:
+   :undoc-members:
+   :inherited-members:
+   :show-inheritance:

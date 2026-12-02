@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Added the `CocotbBench` generator and the default `[regs_tb]` target: it emits a cocotb testbench with one test per register for the generated Local Bus, APB, AXI-Lite or Avalon-MM register map
+* Moved the reusable cocotb BFMs, reset/clock handling and register checks to `marauder_register.cocotb_bench`; the repository HDL tests now use the same package module
 * HDL bench tests (`tests/hdl`) now use [cocotb](https://www.cocotb.org/) instead of SystemVerilog testbenches driven by ModelSim/Vivado
 * Python bus functional models cover the Local Bus, APB, AXI-Lite and Avalon-MM interfaces for both Verilog and VHDL register maps
 * Added cocotb bench tests for the generated APB, AXI-Lite and Avalon-MM to Local Bus bridges

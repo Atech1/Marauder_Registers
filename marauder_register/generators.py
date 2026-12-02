@@ -699,3 +699,47 @@ class Python(Generator, Jinja2):
         j2_vars['config'] = self.globcfg
         # render
         self.render_to_file(j2_template, j2_vars, self.path)
+
+
+class CocotbBench(Generator, Jinja2):
+    """Create a cocotb testbench for the register map.
+
+    The generated test module uses the reusable bench infrastructure from
+    :mod:`marauder_register.cocotb_bench` and creates one cocotb test case per
+    register. It is meant to be run with the cocotb runner or a cocotb
+    Makefile against the HDL generated for the same register map and interface.
+
+    :param rmap: Register map object
+    :type rmap: :class:`marauder_register.RegisterMap`
+    :param path: Path to the output file
+    :type path: str
+    :param interface: Register map bus protocol. Use one of: `axil`, `apb`, `amm`, `lb`
+    :type interface: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
+    """
+
+    def __init__(self, rmap=None, path='regs_tb.py', interface='axil', **args):
+        super().__init__(rmap, **args)
+        self.path = path
+        self.interface = interface
+
+    def validate(self):
+        super().validate()
+        self.validate_rmap()
+        if self.interface not in ['axil', 'apb', 'amm', 'lb']:
+            raise MarauderError("Unknown '%s' interface!" % (self.interface))
+
+    def generate(self):
+        # validate parameters
+        self.validate()
+        # prepare jinja2
+        j2_template = 'cocotb_bench.j2'
+        j2_vars = {}
+        j2_vars['marauder_ver'] = __version__
+        j2_vars['rmap'] = self.rmap
+        j2_vars['interface'] = self.interface
+        j2_vars['file_name'] = utils.get_file_name(self.path)
+        j2_vars['config'] = self.globcfg
+        # render
+        self.render_to_file(j2_template, j2_vars, self.path)

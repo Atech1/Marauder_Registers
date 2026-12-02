@@ -13,7 +13,7 @@ import os
 import cocotb
 from cocotb.triggers import RisingEdge, Timer
 
-from cocotb_bench import Bench, field_get, sig_int
+from marauder_register.cocotb_bench import Bench, field_get, sig_int
 from hdl_rmap import make_rmap
 
 INTERFACE = os.environ.get('MARAUDER_INTERFACE', 'apb')
@@ -23,6 +23,12 @@ ADDRESS_WIDTH = int(os.environ.get('MARAUDER_ADDRESS_WIDTH', '12'))
 RMAP = make_rmap(dict(data_width=DATA_WIDTH,
                       address_width=ADDRESS_WIDTH,
                       register_reset=RESET))
+
+# Hardware input defaults used by the original SystemVerilog testbench
+BENCH_DEFAULTS = {
+    ('REGROLX', 'BFLL', 'in'): 1,
+    ('REGROLX', 'BFLLE', 'in'): 1,
+}
 
 
 def expect(cond, msg):
@@ -630,20 +636,20 @@ async def test_ro_sequence(bench):
 
 @cocotb.test()
 async def test_rw(dut):
-    bench = Bench(dut, INTERFACE, RESET, RMAP)
+    bench = Bench(dut, INTERFACE, RESET, RMAP, hw_defaults=BENCH_DEFAULTS)
     await bench.start()
     await test_rw_sequence(bench)
 
 
 @cocotb.test()
 async def test_wo(dut):
-    bench = Bench(dut, INTERFACE, RESET, RMAP)
+    bench = Bench(dut, INTERFACE, RESET, RMAP, hw_defaults=BENCH_DEFAULTS)
     await bench.start()
     await test_wo_sequence(bench)
 
 
 @cocotb.test()
 async def test_ro(dut):
-    bench = Bench(dut, INTERFACE, RESET, RMAP)
+    bench = Bench(dut, INTERFACE, RESET, RMAP, hw_defaults=BENCH_DEFAULTS)
     await bench.start()
     await test_ro_sequence(bench)

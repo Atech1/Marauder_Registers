@@ -5,7 +5,7 @@
 """
 
 import pytest
-from marauder_register import RegisterMap, generators, config, utils
+from marauder_register import MarauderError, RegisterMap, generators, utils
 
 
 class TestJson:
@@ -220,3 +220,30 @@ class TestPython:
         with open(py_path, 'r') as f:
             raw_str = ''.join(f.readlines())
         assert 'class RegMap:' in raw_str
+
+
+class TestCocotbBench:
+    """Class 'generators.CocotbBench' testing."""
+
+    def test_cocotb_bench(self, tmpdir):
+        """Test of creating a cocotb testbench."""
+        tb_path = str(tmpdir.join('regs_tb.py'))
+        print('tb_path:', tb_path)
+        # create regmap
+        rmap = utils.create_template()
+        # write output file
+        generators.CocotbBench(rmap, tb_path, interface='axil').generate()
+        # read file and verify
+        with open(tb_path, 'r') as f:
+            raw_str = ''.join(f.readlines())
+        assert 'from marauder_register.cocotb_bench import Bench, check_register' in raw_str
+        assert 'INTERFACE = "axil"' in raw_str
+        assert 'def make_rmap():' in raw_str
+        assert 'async def test_' in raw_str
+
+    def test_cocotb_bench_interface(self, tmpdir):
+        """Test of rejecting an unknown interface."""
+        tb_path = str(tmpdir.join('regs_tb.py'))
+        rmap = utils.create_template()
+        with pytest.raises(MarauderError):
+            generators.CocotbBench(rmap, tb_path, interface='unknown').generate()

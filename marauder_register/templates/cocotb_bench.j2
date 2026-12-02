@@ -1,0 +1,56 @@
+{#- TEMPLATE #}
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+"""cocotb testbench for the {{ interface }} register map.
+
+Created with Marauder v{{ marauder_ver }}.
+
+Requires cocotb and marauder-register. Run this module with the cocotb runner
+or a cocotb Makefile pointed at the HDL generated for the same register map
+and interface. Example Makefile:
+
+    SIM ?= ghdl
+    TOPLEVEL_LANG ?= vhdl
+    VHDL_SOURCES += $(PWD)/regs.vhd
+    TOPLEVEL = regs
+    MODULE = {{ file_name }}
+    include $(shell cocotb-config --makefiles)/Makefile.sim
+"""
+
+import cocotb
+
+from marauder_register import BitField, Register, RegisterMap
+from marauder_register.cocotb_bench import Bench, check_register
+
+INTERFACE = {{ interface|tojson }}
+RESET = {{ config['register_reset']|tojson }}
+DATA_WIDTH = {{ config['data_width'] }}
+ADDRESS_WIDTH = {{ config['address_width'] }}
+
+
+def make_rmap():
+    """Recreate the register map metadata used by the generated HDL."""
+    rmap = RegisterMap({
+        'data_width': DATA_WIDTH,
+        'address_width': ADDRESS_WIDTH,
+        'register_reset': RESET,
+    })
+{% for reg in rmap %}
+    rmap.add_registers(Register({{ reg.name|tojson }}, {{ reg.description|tojson }}, {{ '0x%x' % reg.address }}).add_bitfields([
+{% for bf in reg %}
+        BitField({{ bf.name|tojson }}, {{ bf.description|tojson }}, width={{ bf.width }}, lsb={{ bf.lsb }}, access={{ bf.access|tojson }}, reset={{ bf.reset }}, hardware={{ bf.hardware|tojson }}),
+{% endfor %}
+    ]))
+{% endfor %}
+    return rmap
+
+{% for reg in rmap %}
+@cocotb.test()
+async def test_{{ reg.name.lower() }}(dut):
+    """Check register {{ reg.name }}."""
+    bench = Bench(dut, INTERFACE, RESET, make_rmap())
+    await bench.start()
+    await check_register(bench, {{ reg.name|tojson }})
+
+{% endfor %}
