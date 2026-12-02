@@ -117,6 +117,46 @@ If you looking for some more examples please check `examples` folder.
 
 Please follow the [Developer's Guide](docs/contributing.rst).
 
+### HDL bench tests (cocotb)
+
+The HDL benches in `tests/hdl` run under [cocotb](https://www.cocotb.org/).
+Install the test extras and a VHDL simulator:
+
+```sh
+python3 -m pip install -e ".[test]"
+
+# Debian/Ubuntu
+sudo apt-get install -y ghdl
+```
+
+NVC is also supported and is the default VHDL simulator on Windows. See the
+[NVC releases](https://github.com/nickg/nvc/releases) if it is not available
+from your package manager.
+
+Run the VHDL benches with GHDL or NVC:
+
+```sh
+SIM=ghdl pytest -v tests/hdl -k vhdl
+SIM=nvc  pytest -v tests/hdl -k vhdl
+```
+
+Without `SIM`, VHDL uses GHDL on Linux/macOS and NVC on Windows. Add
+`-n auto` to run the matrix in parallel, or narrow it with pytest keywords.
+For example, to run only the APB register-map tests:
+
+```sh
+SIM=ghdl pytest -v tests/hdl -k "vhdl and apb and test_rmap"
+```
+
+The matrix covers the Local Bus, APB, AXI-Lite and Avalon-MM register-map
+interfaces, the APB/AXI-Lite/Avalon-MM to Local Bus bridges, and all four
+reset styles. The cocotb test modules live in `tests/hdl/cocotb`; the pytest
+wrappers generate the RTL and invoke the cocotb runner.
+
+Verilog benches require Icarus Verilog (`iverilog`) and are skipped
+automatically when it is not installed. Current validation is done with
+GHDL and NVC for VHDL.
+
 ## License
 
 Marauder is licensed under [MIT License](LICENSE.txt).
