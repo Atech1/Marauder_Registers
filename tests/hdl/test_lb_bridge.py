@@ -5,7 +5,6 @@
 """
 
 import sys
-from attr.setters import convert
 sys.path.insert(0, '../..')
 import pytest
 from sim import Simulator, CliArgs, path_join, parent_dir
@@ -15,14 +14,22 @@ import corsair
 TEST_DIR = parent_dir(__file__)
 
 
+def make_globcfg(reset=None):
+    """Create a global configuration for bridge generation."""
+    globcfg = corsair.config.default_globcfg()
+    if reset is not None:
+        globcfg['register_reset'] = reset
+    return globcfg
+
+
 def gen_bridge(tmpdir, bridge, reset, hdl):
-    corsair.config.globcfg['register_reset'] = reset
+    globcfg = make_globcfg(reset)
     if hdl == 'vhdl':
         bridge_path = path_join(tmpdir, '%s2lb.vhd' % bridge)
-        corsair.generators.LbBridgeVhdl(path=bridge_path, bridge_type=bridge).generate()
+        corsair.generators.LbBridgeVhdl(path=bridge_path, bridge_type=bridge, globcfg=globcfg).generate()
     else:
         bridge_path = path_join(tmpdir, '%s2lb.v' % bridge)
-        corsair.generators.LbBridgeVerilog(path=bridge_path, bridge_type=bridge).generate()
+        corsair.generators.LbBridgeVerilog(path=bridge_path, bridge_type=bridge, globcfg=globcfg).generate()
     return bridge_path
 
 
@@ -60,9 +67,10 @@ def test(tmpdir, bridge, reset, hdl, simtool, defines=[], gui=False, pytest_run=
     # prepare test
     dut_src = gen_bridge(tmpdir, bridge, reset, hdl)
     sim.sources += [dut_src]
+    globcfg = make_globcfg(reset)
     sim.defines += [
-        'DUT_DATA_W=%s' % corsair.config.globcfg['data_width'],
-        'DUT_ADDR_W=%s' % corsair.config.globcfg['address_width'],
+        'DUT_DATA_W=%s' % globcfg['data_width'],
+        'DUT_ADDR_W=%s' % globcfg['address_width'],
         'DUT_%s' % bridge.upper(),
         'RESET_ACTIVE=%d' % ('pos' in reset),
     ]

@@ -5,7 +5,7 @@
 """
 
 from . import utils
-from . import config
+from .exceptions import CorsairError
 
 
 class EnumValue():
@@ -20,10 +20,18 @@ class EnumValue():
     """
 
     def __init__(self, name='enum', value=0, description='Enumerated value', **args):
+        self._globcfg = None  # bound by RegisterMap when the owner object is added to a register map
         self.name = name
         self.description = description
         self.value = value
         self.etc = args
+
+    def set_globcfg(self, globcfg):
+        """Bind a global configuration to the object.
+
+        It is done automatically for all objects inside a register map.
+        """
+        self._globcfg = globcfg
 
     def __eq__(self, other):
         if self.__class__ != other.__class__:
@@ -60,12 +68,13 @@ class EnumValue():
     @property
     def name(self):
         """Name of the enum."""
-        return utils.force_name_case(self._name)
+        case = self._globcfg['force_name_case'] if self._globcfg is not None else None
+        return utils.force_name_case(self._name, case)
 
     @name.setter
     def name(self, value):
         if not utils.is_str(value):
-            raise ValueError(
+            raise CorsairError(
                 "'name' attribute has to be 'str', but '%s' provided for the enum!" % type(value))
         self._name = value
 
@@ -86,13 +95,16 @@ class EnumValue():
     @description.setter
     def description(self, value):
         if not utils.is_str(value):
-            raise ValueError("'description' attribute has to be 'str', but '%s' provided for the '%s' enum!" %
-                             (type(value), self.name))
+            raise CorsairError("'description' attribute has to be 'str', but '%s' provided for the '%s' enum!" %
+                               (type(value), self.name))
         self._description = value
 
     def validate(self):
-        """Validate parameters of the enum."""
+        """Validate parameters of the enum.
+
+        :raises CorsairError: on any problem with enum attributes
+        """
         # value type
-        assert utils.is_non_neg_int(self.value), \
-            "Enum value '%s' for '%s' enum is wrong! Only non-negative integers are allowed." % \
-            (self.value, self.name)
+        if not utils.is_non_neg_int(self.value):
+            raise CorsairError("Enum value '%s' for '%s' enum is wrong! Only non-negative integers are allowed." %
+                               (self.value, self.name))

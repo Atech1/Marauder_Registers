@@ -2,18 +2,28 @@
 # -*- coding: utf-8 -*-
 
 """Output file generators
+
+Generators take a register map and a global configuration (``globcfg``
+dictionary, see :func:`corsair.config.default_globcfg`) explicitly. If no
+``globcfg`` kwarg is provided, then a configuration of the register map
+(:attr:`corsair.RegisterMap.globcfg`) is used. If there is no register map
+either, then default parameters are applied.
 """
 
-import os
 import json
 import yaml
 import jinja2
-from corsair import __version__
+import wavedrom
 from . import utils
 from . import config
+from .exceptions import CorsairError
 from .regmap import RegisterMap
 from pathlib import Path
-import wavedrom
+
+try:
+    from ._version import version as __version__
+except (ImportError, ModuleNotFoundError):
+    __version__ = 'git-latest'
 
 
 class Generator():
@@ -21,27 +31,46 @@ class Generator():
 
     :param rmap: Register map object
     :type rmap: :class:`corsair.RegisterMap`
+    :param globcfg: Dictionary with global configuration. If not provided, then
+        configuration of the register map is used, or default parameters otherwise.
+    :type globcfg: dict, None
     """
 
-    def __init__(self, rmap, **args):
+    def __init__(self, rmap=None, globcfg=None, **args):
         self.rmap = rmap
+        if globcfg is None and isinstance(rmap, RegisterMap):
+            # fall back to a global configuration of the register map
+            globcfg = rmap.globcfg
+        self.globcfg = dict(globcfg) if globcfg is not None else config.default_globcfg()
         self.etc = args
 
     def _name(self):
         return self.__class__.__name__
 
     def generate(self):
-        """Do file generation."""
+        """Do file generation.
+
+        :raises CorsairError: on any problem with generator or register map parameters
+        """
         pass
 
     def validate(self):
-        """Validate generator parameters."""
-        # config
-        config.validate_globcfg(config.globcfg)
-        # rmap
-        assert isinstance(self.rmap, RegisterMap), \
-            "Register map has to be '%s', but '%s' was provided for '%s' generator!" % (
-                repr(RegisterMap()), repr(self.rmap), self._name())
+        """Validate generator parameters: global configuration.
+
+        Register map is validated separately by :meth:`validate_rmap`.
+
+        :raises CorsairError: on any problem with global configuration
+        """
+        config.validate_globcfg(self.globcfg)
+
+    def validate_rmap(self):
+        """Validate register map object.
+
+        :raises CorsairError: if a register map is not valid
+        """
+        if not isinstance(self.rmap, RegisterMap):
+            raise CorsairError("Register map has to be '%s', but '%s' was provided for '%s' generator!" %
+                               (repr(RegisterMap()), repr(self.rmap), self._name()))
         self.rmap.validate()
 
     def make_target(self, name):
@@ -50,9 +79,9 @@ class Generator():
         :param name: Name of the target
         :return: Target dictionary
         """
-        params = vars(self)
-        params.pop('etc')
-        params.pop('rmap')
+        params = dict(vars(self))
+        for attr in ('rmap', 'globcfg', 'etc'):
+            params.pop(attr, None)
         params['generator'] = self._name()
         return {name: params}
 
@@ -90,17 +119,23 @@ class Jinja2():
         rendered_text = self.render(template, vars, templates_path)
         # save
         utils.create_dirs(self.path)
-        with open(path, "w") as f:
+        with open(path, "w", encoding='utf-8') as f:
             f.write(rendered_text)
 
 
 class Wavedrom():
     """Basic class for rendering register images with wavedrom"""
 
-    def draw_regs(self, imgdir, rmap):
+    def draw_regs(self, imgdir, rmap, globcfg):
+        """Draw register images with wavedrom.
+
+        :param imgdir: Directory to save images
+        :param rmap: Register map object
+        :param globcfg: Dictionary with global configuration
+        """
         imgdir.mkdir(exist_ok=True)
 
-        bits = config.globcfg['data_width']
+        bits = globcfg['data_width']
         lanes = bits // 16 if bits > 16 else 1
         for reg in rmap:
             reg_wd = {"reg": [],
@@ -129,6 +164,8 @@ class Json(Generator):
     :type rmap: :class:`corsair.RegisterMap`
     :param path: Path to the output file
     :type path: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='regs.json', **args):
@@ -136,13 +173,14 @@ class Json(Generator):
         self.path = path
 
     def generate(self):
-        # validate register map
-        self.rmap.validate()
+        # validate parameters
+        self.validate()
+        self.validate_rmap()
         # prepare data
         data = {'regmap': list(self.rmap.as_dict().values())}
         # dump
         utils.create_dirs(self.path)
-        with open(self.path, 'w') as f:
+        with open(self.path, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=4)
 
 
@@ -153,6 +191,8 @@ class Yaml(Generator):
     :type rmap: :class:`corsair.RegisterMap`
     :param path: Path to the output file
     :type path: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='regs.yaml', **args):
@@ -162,13 +202,17 @@ class Yaml(Generator):
     def generate(self):
         # validate parameters
         self.validate()
+        self.validate_rmap()
         # prepare data
         data = {'regmap': list(self.rmap.as_dict().values())}
+        # dumper that prevents yaml aliases (like &id001) from appearing in the output
+        class NoAliasDumper(yaml.SafeDumper):
+            def ignore_aliases(self, data):
+                return True
         # dump
         utils.create_dirs(self.path)
-        with open(self.path, 'w') as f:
-            yaml.Dumper.ignore_aliases = lambda *args: True  # hack to disable aliases
-            yaml.dump(data, f, indent=4, default_flow_style=False, sort_keys=False)
+        with open(self.path, 'w', encoding='utf-8') as f:
+            yaml.dump(data, f, indent=4, default_flow_style=False, sort_keys=False, Dumper=NoAliasDumper)
 
 
 class Txt(Generator):
@@ -180,6 +224,8 @@ class Txt(Generator):
     :type rmap: :class:`corsair.RegisterMap`
     :param path: Path to the output file
     :type path: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='regs.txt', **args):
@@ -189,12 +235,13 @@ class Txt(Generator):
     def generate(self):
         # validate parameters
         self.validate()
+        self.validate_rmap()
         for reg in self.rmap:
             if len(reg) > 1:
-                raise ValueError("Only registers with single bitfield are allowed for %s generator." % self._name())
+                raise CorsairError("Only registers with single bitfield are allowed for %s generator." % self._name())
         # prepare template strings
-        data_w = config.globcfg['data_width']
-        address_w = config.globcfg['address_width']
+        data_w = self.globcfg['data_width']
+        address_w = self.globcfg['address_width']
         address_digits = address_w // 4 + (1 if address_w % 4 else 0)
         address_str = "0x%0{0}x".format(address_digits)
         reset_digits = data_w // 4 + (1 if data_w % 4 else 0)
@@ -226,7 +273,7 @@ class Txt(Generator):
                              col_width[i], col_access[i], col_hardware[i], col_reset[i], col_description[i]))
         # save to file
         utils.create_dirs(self.path)
-        with open(self.path, 'w') as f:
+        with open(self.path, 'w', encoding='utf-8') as f:
             f.writelines(out_lines)
 
 
@@ -241,6 +288,8 @@ class Verilog(Generator, Jinja2):
     :type read_filler: int
     :param interface: Register map bus protocol. Use one of: `axil`, `apb`, `amm`, `lb`
     :type interface: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='regs.v', read_filler=0, interface='axil', **args):
@@ -251,8 +300,9 @@ class Verilog(Generator, Jinja2):
 
     def validate(self):
         super().validate()
-        assert self.interface in ['axil', 'apb', 'amm', 'lb'], \
-            "Unknown '%s' interface!" % (self.interface)
+        self.validate_rmap()
+        if self.interface not in ['axil', 'apb', 'amm', 'lb']:
+            raise CorsairError("Unknown '%s' interface!" % (self.interface))
 
     def generate(self):
         # validate parameters
@@ -265,7 +315,7 @@ class Verilog(Generator, Jinja2):
         j2_vars['module_name'] = utils.get_file_name(self.path)
         j2_vars['read_filler'] = utils.str2int(self.read_filler)
         j2_vars['interface'] = self.interface
-        j2_vars['config'] = config.globcfg
+        j2_vars['config'] = self.globcfg
         # render
         self.render_to_file(j2_template, j2_vars, self.path)
 
@@ -281,6 +331,8 @@ class Vhdl(Generator, Jinja2):
     :type read_filler: int
     :param interface: Register map bus protocol. Use one of: `axil`, `apb`, `amm`, `lb`
     :type interface: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='regs.vhd', read_filler=0, interface='axil', **args):
@@ -291,8 +343,9 @@ class Vhdl(Generator, Jinja2):
 
     def validate(self):
         super().validate()
-        assert self.interface in ['axil', 'apb', 'amm', 'lb'], \
-            "Unknown '%s' interface!" % (self.interface)
+        self.validate_rmap()
+        if self.interface not in ['axil', 'apb', 'amm', 'lb']:
+            raise CorsairError("Unknown '%s' interface!" % (self.interface))
 
     def generate(self):
         # validate parameters
@@ -305,7 +358,7 @@ class Vhdl(Generator, Jinja2):
         j2_vars['module_name'] = utils.get_file_name(self.path)
         j2_vars['read_filler'] = utils.str2int(self.read_filler)
         j2_vars['interface'] = self.interface
-        j2_vars['config'] = config.globcfg
+        j2_vars['config'] = self.globcfg
         # render
         self.render_to_file(j2_template, j2_vars, self.path)
 
@@ -319,12 +372,18 @@ class VerilogHeader(Generator, Jinja2):
     :type path: str
     :param prefix: Prefix for the all defines. If empty output file name will be used.
     :type prefix: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='regs.vh', prefix="CSR", **args):
         super().__init__(rmap, **args)
         self.path = path
         self.prefix = prefix
+
+    def validate(self):
+        super().validate()
+        self.validate_rmap()
 
     def generate(self):
         # validate parameters
@@ -336,7 +395,7 @@ class VerilogHeader(Generator, Jinja2):
         j2_vars['rmap'] = self.rmap
         j2_vars['prefix'] = self.prefix.upper()
         j2_vars['file_name'] = utils.get_file_name(self.path)
-        j2_vars['config'] = config.globcfg
+        j2_vars['config'] = self.globcfg
         # render
         self.render_to_file(j2_template, j2_vars, self.path)
 
@@ -350,6 +409,8 @@ class CHeader(Generator, Jinja2):
     :type path: str
     :param prefix: Prefix for the all defines and types. If empty output file name will be used.
     :type prefix: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='regs.h', prefix="CSR", **args):
@@ -359,10 +420,11 @@ class CHeader(Generator, Jinja2):
 
     def validate(self):
         super().validate()
+        self.validate_rmap()
         data_width_allowed = [8, 16, 32, 64]
-        assert config.globcfg['data_width'] in [8, 16, 32, 64], \
-            "For %s generator, global 'data_width' must be one of '%s', but current is %d" % \
-            (self._name(), data_width_allowed, config.globcfg['data_width'])
+        if self.globcfg['data_width'] not in data_width_allowed:
+            raise CorsairError("For %s generator, global 'data_width' must be one of '%s', but current is %s" %
+                               (self._name(), data_width_allowed, self.globcfg['data_width']))
 
     def generate(self):
         # validate parameters
@@ -374,7 +436,7 @@ class CHeader(Generator, Jinja2):
         j2_vars['rmap'] = self.rmap
         j2_vars['prefix'] = self.prefix.upper()
         j2_vars['file_name'] = utils.get_file_name(self.path)
-        j2_vars['config'] = config.globcfg
+        j2_vars['config'] = self.globcfg
         # render
         self.render_to_file(j2_template, j2_vars, self.path)
 
@@ -388,12 +450,18 @@ class SystemVerilogPackage(Generator, Jinja2):
     :type path: str
     :param prefix: Prefix for the all parameters and types. If empty output file name will be used.
     :type prefix: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='regs_pkg.sv', prefix="CSR", **args):
         super().__init__(rmap, **args)
         self.path = path
         self.prefix = prefix
+
+    def validate(self):
+        super().validate()
+        self.validate_rmap()
 
     def generate(self):
         # validate parameters
@@ -405,7 +473,7 @@ class SystemVerilogPackage(Generator, Jinja2):
         j2_vars['rmap'] = self.rmap
         j2_vars['prefix'] = self.prefix.upper()
         j2_vars['file_name'] = utils.get_file_name(self.path)
-        j2_vars['config'] = config.globcfg
+        j2_vars['config'] = self.globcfg
         # render
         self.render_to_file(j2_template, j2_vars, self.path)
 
@@ -419,6 +487,8 @@ class LbBridgeVerilog(Generator, Jinja2):
     :type path: str
     :param bridge_type: Bridge protocol. Use one of `axil`, `apb`, `amm`.
     :type bridge_type: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='axil2lb.v', bridge_type='axil', **args):
@@ -427,23 +497,26 @@ class LbBridgeVerilog(Generator, Jinja2):
         self.bridge_type = bridge_type
 
     def validate(self):
-        assert self.bridge_type in ['axil', 'apb', 'amm'], \
-            "Unknown '%s' bridge type!" % (self.bridge_type)
+        # bridges don't use a register map, but global configuration is still validated
+        super().validate()
+        if self.bridge_type not in ['axil', 'apb', 'amm']:
+            raise CorsairError("Unknown '%s' bridge type!" % (self.bridge_type))
 
     def generate(self):
         # validate parameters
         self.validate()
         # prepare jinja2
+        # wrong bridge types are rejected by validate()
         if self.bridge_type == 'axil':
             j2_template = 'axil2lb_verilog.j2'
         elif self.bridge_type == 'apb':
             j2_template = 'apb2lb_verilog.j2'
-        elif self.bridge_type == 'amm':
+        else:
             j2_template = 'amm2lb_verilog.j2'
         j2_vars = {}
         j2_vars['corsair_ver'] = __version__
         j2_vars['module_name'] = utils.get_file_name(self.path)
-        j2_vars['config'] = config.globcfg
+        j2_vars['config'] = self.globcfg
         # render
         self.render_to_file(j2_template, j2_vars, self.path)
 
@@ -457,6 +530,8 @@ class LbBridgeVhdl(Generator, Jinja2):
     :type path: str
     :param bridge_type: Bridge protocol. Use one of `axil`, `apb`, `amm`.
     :type bridge_type: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='axil2lb.v', bridge_type='axil', **args):
@@ -465,23 +540,26 @@ class LbBridgeVhdl(Generator, Jinja2):
         self.bridge_type = bridge_type
 
     def validate(self):
-        assert self.bridge_type in ['axil', 'apb', 'amm'], \
-            "Unknown '%s' bridge type!" % (self.bridge_type)
+        # bridges don't use a register map, but global configuration is still validated
+        super().validate()
+        if self.bridge_type not in ['axil', 'apb', 'amm']:
+            raise CorsairError("Unknown '%s' bridge type!" % (self.bridge_type))
 
     def generate(self):
         # validate parameters
         self.validate()
         # prepare jinja2
+        # wrong bridge types are rejected by validate()
         if self.bridge_type == 'axil':
             j2_template = 'axil2lb_vhdl.j2'
         elif self.bridge_type == 'apb':
             j2_template = 'apb2lb_vhdl.j2'
-        elif self.bridge_type == 'amm':
+        else:
             j2_template = 'amm2lb_vhdl.j2'
         j2_vars = {}
         j2_vars['corsair_ver'] = __version__
         j2_vars['module_name'] = utils.get_file_name(self.path)
-        j2_vars['config'] = config.globcfg
+        j2_vars['config'] = self.globcfg
         # render
         self.render_to_file(j2_template, j2_vars, self.path)
 
@@ -501,6 +579,8 @@ class Markdown(Generator, Jinja2, Wavedrom):
     :type image_dir: str
     :param print_conventions: Enable generating table with register access modes explained
     :type print_conventions: bool
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='regs.md', title='Register map',
@@ -511,6 +591,10 @@ class Markdown(Generator, Jinja2, Wavedrom):
         self.print_images = print_images
         self.image_dir = image_dir
         self.print_conventions = print_conventions
+
+    def validate(self):
+        super().validate()
+        self.validate_rmap()
 
     def generate(self):
         filename = utils.get_file_name(self.path)
@@ -526,12 +610,12 @@ class Markdown(Generator, Jinja2, Wavedrom):
         j2_vars['image_dir'] = self.image_dir
         j2_vars['filename'] = filename
         j2_vars['title'] = self.title
-        j2_vars['config'] = config.globcfg
+        j2_vars['config'] = self.globcfg
         # render
         self.render_to_file(j2_template, j2_vars, self.path)
         # draw register images
         if self.print_images:
-            self.draw_regs(Path(self.path).parent / self.image_dir, self.rmap)
+            self.draw_regs(Path(self.path).parent / self.image_dir, self.rmap, self.globcfg)
 
 
 class Asciidoc(Generator, Jinja2, Wavedrom):
@@ -549,6 +633,8 @@ class Asciidoc(Generator, Jinja2, Wavedrom):
     :type image_dir: str
     :param print_conventions: Enable generating table with register access modes explained
     :type print_conventions: bool
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='regs.adoc', title='Register map',
@@ -559,6 +645,10 @@ class Asciidoc(Generator, Jinja2, Wavedrom):
         self.print_images = print_images
         self.image_dir = image_dir
         self.print_conventions = print_conventions
+
+    def validate(self):
+        super().validate()
+        self.validate_rmap()
 
     def generate(self):
         filename = utils.get_file_name(self.path)
@@ -574,12 +664,12 @@ class Asciidoc(Generator, Jinja2, Wavedrom):
         j2_vars['image_dir'] = self.image_dir
         j2_vars['filename'] = filename
         j2_vars['title'] = self.title
-        j2_vars['config'] = config.globcfg
+        j2_vars['config'] = self.globcfg
         # render
         self.render_to_file(j2_template, j2_vars, self.path)
         # draw register images
         if self.print_images:
-            self.draw_regs(Path(self.path).parent / self.image_dir, self.rmap)
+            self.draw_regs(Path(self.path).parent / self.image_dir, self.rmap, self.globcfg)
 
 
 class Python(Generator, Jinja2):
@@ -589,11 +679,17 @@ class Python(Generator, Jinja2):
     :type rmap: :class:`corsair.RegisterMap`
     :param path: Path to the output file
     :type path: str
+    :param globcfg: Dictionary with global configuration
+    :type globcfg: dict, None
     """
 
     def __init__(self, rmap=None, path='regs.py', **args):
         super().__init__(rmap, **args)
         self.path = path
+
+    def validate(self):
+        super().validate()
+        self.validate_rmap()
 
     def generate(self):
         # validate parameters
@@ -603,6 +699,6 @@ class Python(Generator, Jinja2):
         j2_vars = {}
         j2_vars['corsair_ver'] = __version__
         j2_vars['rmap'] = self.rmap
-        j2_vars['config'] = config.globcfg
+        j2_vars['config'] = self.globcfg
         # render
         self.render_to_file(j2_template, j2_vars, self.path)

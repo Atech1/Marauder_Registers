@@ -4,8 +4,10 @@
 """Register map module tests
 """
 
+import json
+
 import pytest
-from corsair import config, Register, BitField, RegisterMap
+from corsair import config, CorsairError, Register, BitField, RegisterMap
 import copy
 
 
@@ -24,6 +26,29 @@ def test_create():
     print(repr(rmap))
     print(rmap)
     assert rmap['reg_a'] == reg
+
+
+def test_create_with_config():
+    """Test of a register map creation with a global configuration."""
+    globcfg = config.default_globcfg()
+    globcfg['data_width'] = 64
+    rmap = RegisterMap(globcfg)
+    assert rmap.globcfg['data_width'] == 64
+    # missing keys fall back to defaults
+    rmap = RegisterMap({'data_width': 16})
+    assert rmap.globcfg['data_width'] == 16
+    assert rmap.globcfg['address_width'] == 16
+    # unknown keys are ignored, but wrong values are not
+    with pytest.raises(CorsairError):
+        RegisterMap({'data_width': 'wrong'})
+
+
+def test_config_copy():
+    """Test that a register map stores its own copy of a global configuration."""
+    globcfg = config.default_globcfg()
+    rmap = RegisterMap(globcfg)
+    globcfg['data_width'] = 1024  # must not affect the register map
+    assert rmap.globcfg['data_width'] == 32
 
 
 def test_eq():
@@ -69,14 +94,14 @@ def test_reg_name_conflict():
     """Test of adding register with a name that already present in a map."""
     rmap = RegisterMap()
     rmap.add_registers(Register('reg_a', 'Register A', 0x8))
-    with pytest.raises(AssertionError):
+    with pytest.raises(CorsairError):
         rmap.add_registers(Register('reg_a', 'Register A copypaste', 0x8))
 
 
 def test_reg_no_addr_first():
     """Test of adding first register with no address to a map"""
     rmap = RegisterMap()
-    with pytest.raises(AssertionError):
+    with pytest.raises(CorsairError):
         rmap.add_registers(Register('reg_a', 'Register A'))
 
 
@@ -84,7 +109,7 @@ def test_reg_no_addr_no_incr():
     """Test of adding register with no address to a map when address auto increment is deisabled."""
     rmap = RegisterMap()
     rmap.add_registers(Register('reg_a', 'Register A', 0x0))
-    with pytest.raises(AssertionError):
+    with pytest.raises(CorsairError):
         rmap.add_registers(Register('reg_b', 'Register B'))
 
 
@@ -93,22 +118,18 @@ def test_reg_addr_align_data_width():
     globcfg = config.default_globcfg()
     globcfg['address_alignment'] = 'data_width'
     globcfg['data_width'] = 32
-    config.set_globcfg(globcfg)
-    rmap = RegisterMap()
-    with pytest.raises(AssertionError):
+    rmap = RegisterMap(globcfg)
+    with pytest.raises(CorsairError):
         rmap.add_registers(Register('reg_a', 'Register A', 0x2))
-    config.set_globcfg(config.default_globcfg())
 
 
 def test_reg_addr_align_custom():
     """Test of adding register with address not aligned to a proper value (based on a custom value)."""
     globcfg = config.default_globcfg()
     globcfg['address_alignment'] = 128
-    config.set_globcfg(globcfg)
-    rmap = RegisterMap()
-    with pytest.raises(AssertionError):
+    rmap = RegisterMap(globcfg)
+    with pytest.raises(CorsairError):
         rmap.add_registers(Register('reg_a', 'Register A', 0x4))
-    config.set_globcfg(config.default_globcfg())
 
 
 def test_reg_addr_align_none():
@@ -116,18 +137,16 @@ def test_reg_addr_align_none():
     globcfg = config.default_globcfg()
     globcfg['address_alignment'] = 'none'
     globcfg['data_width'] = 32
-    config.set_globcfg(globcfg)
-    rmap = RegisterMap()
+    rmap = RegisterMap(globcfg)
     # no exception
     rmap.add_registers(Register('reg_a', 'Register A', 0x2))
-    config.set_globcfg(config.default_globcfg())
 
 
 def test_reg_addr_conflict():
     """Test of adding register with an address that already present in a map."""
     rmap = RegisterMap()
     rmap.add_registers(Register('reg_a', 'Register A', 0x0))
-    with pytest.raises(AssertionError):
+    with pytest.raises(CorsairError):
         rmap.add_registers(Register('reg_b', 'Register B', 0x0))
 
 
@@ -146,12 +165,10 @@ def test_reg_addr_auto_incr_data_width():
     globcfg = config.default_globcfg()
     globcfg['address_increment'] = 'data_width'
     globcfg['data_width'] = 64
-    config.set_globcfg(globcfg)
-    rmap = RegisterMap()
+    rmap = RegisterMap(globcfg)
     rmap.add_registers(Register('reg_a', 'Register A', 0x0))
     rmap.add_registers(Register('reg_b', 'Register B'))
     assert rmap['reg_b'].address == 0x8
-    config.set_globcfg(config.default_globcfg())
 
 
 def test_reg_addr_auto_incr_custom():
@@ -159,12 +176,10 @@ def test_reg_addr_auto_incr_custom():
     globcfg = config.default_globcfg()
     globcfg['address_alignment'] = 'none'
     globcfg['address_increment'] = 0x2
-    config.set_globcfg(globcfg)
-    rmap = RegisterMap()
+    rmap = RegisterMap(globcfg)
     rmap.add_registers(Register('reg_a', 'Register A', 0x0))
     rmap.add_registers(Register('reg_b', 'Register B'))
     assert rmap['reg_b'].address == 0x2
-    config.set_globcfg(config.default_globcfg())
 
 
 def test_reg_addr_auto_incr_align():
@@ -172,12 +187,10 @@ def test_reg_addr_auto_incr_align():
     globcfg = config.default_globcfg()
     globcfg['address_alignment'] = 0x4
     globcfg['address_increment'] = 0x2
-    config.set_globcfg(globcfg)
-    rmap = RegisterMap()
+    rmap = RegisterMap(globcfg)
     rmap.add_registers(Register('reg_a', 'Register A', 0x0))
-    with pytest.raises(AssertionError):
+    with pytest.raises(CorsairError):
         rmap.add_registers(Register('reg_b', 'Register B'))
-    config.set_globcfg(config.default_globcfg())
 
 
 def test_reg_unique():
@@ -188,5 +201,79 @@ def test_reg_unique():
         Register('regb', 'Register B', 0x4),
     ])
     rmap[1].name = 'rega'
-    with pytest.raises(AssertionError):
+    with pytest.raises(CorsairError):
         rmap.validate()
+
+
+def test_read_txt_reset(tmpdir):
+    """Test of reading a text table with empty hardware column but explicit reset value.
+
+    Regression test: reset value was silently dropped in this case.
+    """
+    txt_path = str(tmpdir.join('regs.txt'))
+    table = ('| Address | Name | Width | Access | Hardware | Reset | Description |\n'
+             '| ------- | ---- | ----- | ------ | -------- | ----- | ----------- |\n'
+             '| 0x0     | CTRL | 8     | rw     |          | 0x100 | Control     |\n')
+    with open(txt_path, 'w', encoding='utf-8') as f:
+        f.write(table)
+    rmap = RegisterMap()
+    rmap.read_file(txt_path)
+    assert rmap['CTRL'].bitfields[0].reset == 0x100
+
+
+def test_read_broken_file(tmpdir):
+    """Test that broken register map files raise CorsairError."""
+    # bad yaml syntax
+    yaml_path = str(tmpdir.join('regs.yaml'))
+    with open(yaml_path, 'w', encoding='utf-8') as f:
+        f.write('regmap: [broken')
+    with pytest.raises(CorsairError):
+        RegisterMap().read_file(yaml_path)
+    # no 'regmap' key
+    json_path = str(tmpdir.join('regs.json'))
+    with open(json_path, 'w', encoding='utf-8') as f:
+        f.write('{}')
+    with pytest.raises(CorsairError):
+        RegisterMap().read_file(json_path)
+    # unknown extension
+    with pytest.raises(CorsairError):
+        RegisterMap().read_file(str(tmpdir.join('regs.blabla')))
+
+
+def test_read_broken_structure(tmpdir):
+    """Test that structurally broken (but parseable) register map files raise CorsairError."""
+    # 'regmap' that is a dict instead of a list of registers
+    yaml_path = str(tmpdir.join('regs.yaml'))
+    with open(yaml_path, 'w', encoding='utf-8') as f:
+        f.write('regmap:\n    name: ctrl\n')
+    with pytest.raises(CorsairError):
+        RegisterMap().read_file(yaml_path)
+    # register without a 'bitfields' key
+    json_path = str(tmpdir.join('regs.json'))
+    with open(json_path, 'w', encoding='utf-8') as f:
+        json.dump({'regmap': [{'name': 'ctrl', 'description': 'test'}]}, f)
+    with pytest.raises(CorsairError):
+        RegisterMap().read_file(json_path)
+    # non UTF-8 input file
+    bin_path = tmpdir.join('regs_bad.yaml')
+    bin_path.write_binary(b'regmap: [\xff\xfe]\n')
+    with pytest.raises(CorsairError):
+        RegisterMap().read_file(str(bin_path))
+
+
+def test_bf_datawidth_conflict():
+    """Wait exception when bf.msb value exceeds data width of a register map."""
+    data_width = 32
+    globcfg = config.default_globcfg()
+    globcfg['data_width'] = data_width
+    rmap = RegisterMap(globcfg)
+    reg = Register('reg_a', 'Register A', 0x4)
+    # standalone register allows any bit field
+    reg.add_bitfields([
+        BitField('bf_a', 'Bit field A', lsb=0),
+        BitField('bf_b', 'Bit field B', lsb=16, width=30),
+    ])
+    # but bit fields musts fit into interface data width when register is added to a map
+    assert reg['bf_b'].msb > data_width
+    with pytest.raises(CorsairError):
+        rmap.add_registers(reg)

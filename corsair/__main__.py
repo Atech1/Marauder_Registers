@@ -10,6 +10,7 @@ import argparse
 from pathlib import Path
 import corsair
 from . import utils
+from .exceptions import CorsairError
 from contextlib import contextmanager
 import importlib.util
 
@@ -70,7 +71,6 @@ def generate_templates(format):
     globcfg['data_width'] = 32
     globcfg['address_width'] = 16
     globcfg['register_reset'] = 'sync_pos'
-    corsair.config.set_globcfg(globcfg)
 
     # targets
     targets = {}
@@ -85,18 +85,18 @@ def generate_templates(format):
 
     # create templates
     if format == 'txt':
-        rmap = corsair.utils.create_template_simple()
+        rmap = corsair.utils.create_template_simple(globcfg)
     else:
-        rmap = corsair.utils.create_template()
+        rmap = corsair.utils.create_template(globcfg)
     # register map template
     if format == 'json':
-        gen = corsair.generators.Json(rmap)
+        gen = corsair.generators.Json(rmap, path='regs.json', globcfg=globcfg)
         regmap_path = 'regs.json'
     elif format == 'yaml':
-        gen = corsair.generators.Yaml(rmap)
+        gen = corsair.generators.Yaml(rmap, path='regs.yaml', globcfg=globcfg)
         regmap_path = 'regs.yaml'
     elif format == 'txt':
-        gen = corsair.generators.Txt(rmap)
+        gen = corsair.generators.Txt(rmap, path='regs.txt', globcfg=globcfg)
         regmap_path = 'regs.txt'
     print("... generate register map file '%s'" % regmap_path)
     gen.generate()
@@ -135,7 +135,10 @@ def app(args):
         die("Can't find configuration file '%s'!" % config_path)
     # try to read it
     print("... read configuration file '%s'" % config_path)
-    globcfg, targets = corsair.config.read_csrconfig(config_path)
+    try:
+        globcfg, targets = corsair.config.read_csrconfig(config_path)
+    except CorsairError as e:
+        die(e)
 
     # check if regiter map file path was provided
     if args.regmap_path:
@@ -146,7 +149,6 @@ def app(args):
     else:
         regmap_path = None
         print("Warning: No register map file was specified!")
-    corsair.config.set_globcfg(globcfg)
 
     if regmap_path:
         # check it existance
@@ -154,10 +156,13 @@ def app(args):
             die("Can't find register map file '%s'!" % regmap_path)
         # try to read it
         print("... read register map file '%s'" % regmap_path)
-        rmap = corsair.RegisterMap()
-        rmap.read_file(regmap_path)
-        print("... validate register map")
-        rmap.validate()
+        rmap = corsair.RegisterMap(globcfg)
+        try:
+            rmap.read_file(regmap_path)
+            print("... validate register map")
+            rmap.validate()
+        except CorsairError as e:
+            die(e)
     else:
         rmap = None
 
@@ -172,9 +177,14 @@ def app(args):
         if '.py::' in targets[t]['generator']:
             custom_module_path, custom_generator_name = targets[t]['generator'].split('::')
             custom_module_name = utils.get_file_name(custom_module_path)
+            if not Path(custom_module_path).is_file():
+                die("Can't find custom generator module file '%s'!" % custom_module_path)
             spec = importlib.util.spec_from_file_location(custom_module_name, custom_module_path)
             custom_module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(custom_module)
+            try:
+                spec.loader.exec_module(custom_module)
+            except CorsairError as e:
+                die(e)
             try:
                 gen_obj = getattr(custom_module, custom_generator_name)
                 gen_name = custom_generator_name
@@ -187,9 +197,19 @@ def app(args):
             except AttributeError:
                 die("Generator '%s' does not exist!" % gen_name)
 
-        gen_args = targets[t]
+        gen_args = dict(targets[t])
         print("%s -> '%s': " % (gen_name, gen_args['path']))
-        gen_obj(rmap, **gen_args).generate()
+        # a global configuration is passed to all generators explicitly;
+        # per-target 'globcfg' value from a configuration file is not supported and is ignored
+        gen_args.pop('globcfg', None)
+        try:
+            gen_obj(rmap, globcfg=globcfg, **gen_args).generate()
+        except CorsairError as e:
+            die(e)
+        except ValueError as e:
+            die(e)
+        except TypeError as e:
+            die("Generator '%s' was called with wrong arguments: %s" % (gen_name, e))
 
 
 def main():

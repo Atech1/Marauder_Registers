@@ -2,15 +2,13 @@
 # -*- coding: utf-8 -*-
 
 """Utility functions and classes
+
+Imported by every corsair module, so only standard library imports are
+allowed here to keep the module import graph free of cycles. High level
+helpers that need model classes import them inside function bodies.
 """
 
-from . import generators
 import os
-from . import config
-from .reg import Register
-from .enum import EnumValue
-from .bitfield import BitField
-from .regmap import RegisterMap
 from pathlib import Path
 
 
@@ -103,18 +101,51 @@ def create_dirs(path):
     Path(dirs).mkdir(parents=True, exist_ok=True)
 
 
-def force_name_case(name):
-    if config.globcfg["force_name_case"] == "upper":
+def force_name_case(name, case=None):
+    """Force name to upper or lower case.
+
+    :param name: name to process
+    :param case: one of ``'upper'``, ``'lower'`` or ``None``/``'none'`` for no changes
+    """
+    if case == "upper":
         return name.upper()
-    elif config.globcfg["force_name_case"] == "lower":
+    elif case == "lower":
         return name.lower()
     else:
         return name
 
 
-def create_template_simple():
-    """Generate simple register map template"""
-    rmap = RegisterMap()
+def cmp_name(name, globcfg=None):
+    """Normalize a name for the duplicate-name comparison.
+
+    When an owner object is bound to a global configuration, the name is
+    processed the same way as in a 'name' property (with a forced case). When
+    it is not bound yet, case-insensitive folding is applied so names that
+    would conflict after a case forcing can't be added.
+
+    :param name: name to process
+    :param globcfg: global configuration of an owner object or None for unbound objects
+    :return: name normalized for comparison
+    """
+    if globcfg is not None:
+        case = globcfg.get("force_name_case")
+        if case in ("upper", "lower"):
+            return force_name_case(name, case)
+        return name
+    return name.casefold()
+
+
+def create_template_simple(globcfg=None):
+    """Generate simple register map template
+
+    :param globcfg: global configuration for the register map (see :func:`corsair.config.default_globcfg`)
+    """
+    # deferred import to keep utils free of corsair module dependencies
+    from .reg import Register
+    from .bitfield import BitField
+    from .regmap import RegisterMap
+
+    rmap = RegisterMap(globcfg)
 
     rmap.add_registers(Register('DATA', 'Data register', 0x0).add_bitfields(
         BitField(width=32, access='rw', hardware='ioe')))
@@ -131,10 +162,19 @@ def create_template_simple():
     return rmap
 
 
-def create_template():
-    """Generate register map template"""
+def create_template(globcfg=None):
+    """Generate register map template
+
+    :param globcfg: global configuration for the register map (see :func:`corsair.config.default_globcfg`)
+    """
+    # deferred import to keep utils free of corsair module dependencies
+    from .reg import Register
+    from .bitfield import BitField
+    from .enum import EnumValue
+    from .regmap import RegisterMap
+
     # register map
-    rmap = RegisterMap()
+    rmap = RegisterMap(globcfg)
 
     rmap.add_registers(Register('DATA', 'Data register', 0x4).add_bitfields([
         BitField("FIFO", "Write to push value to TX FIFO, read to get data from RX FIFO",

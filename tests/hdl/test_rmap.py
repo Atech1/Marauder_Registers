@@ -20,10 +20,9 @@ def gen_rtl(tmpdir, interface, reset, hdl):
     globcfg['data_width'] = 32
     globcfg['address_width'] = 12
     globcfg['register_reset'] = reset
-    config.set_globcfg(globcfg)
 
-    # register map
-    rmap = RegisterMap()
+    # register map with a bound global configuration
+    rmap = RegisterMap(globcfg)
     rmap.add_registers(Register('REGRW', 'register rw', 0x0).add_bitfields([
         BitField("BFO", "bitfield o", width=3, lsb=1, access='rw', reset=5, hardware='o'),
         BitField("BFIOE", "bitfield ioe", width=4, lsb=4, access='rw', hardware='ioe'),

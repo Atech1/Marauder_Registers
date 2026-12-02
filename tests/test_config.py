@@ -5,7 +5,7 @@
 """
 
 import pytest
-from corsair import config
+from corsair import config, CorsairError, RegisterMap
 
 
 def test_csrconfig(tmpdir):
@@ -33,3 +33,17 @@ def test_csrconfig(tmpdir):
     test_globcfg, test_targets = config.read_csrconfig(cfg_path)
     assert test_targets == targets
     assert test_globcfg == globcfg
+
+
+def test_globcfg_unknown_option():
+    """Test that unknown options in a global configuration are rejected (typo protection)."""
+    globcfg = config.default_globcfg()
+    globcfg['data_widht'] = 64  # typo option
+    with pytest.raises(CorsairError):
+        config.validate_globcfg(globcfg)
+    with pytest.raises(CorsairError):
+        RegisterMap(globcfg)
+    # 'regmap_path' is a special allowed option
+    globcfg = config.default_globcfg()
+    globcfg['regmap_path'] = 'regs.json'
+    config.validate_globcfg(globcfg)

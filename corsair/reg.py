@@ -5,15 +5,15 @@
 """
 
 from . import utils
-from . import config
+from .exceptions import CorsairError
 
 
 class Register():
     """Control and status register.
 
-    :param name: Bit field name
+    :param name: Register name
     :type name: str
-    :param description: Bit field description
+    :param description: Register description
     :type description: str
     :param address: Register address
     :type address: int, None
@@ -21,11 +21,21 @@ class Register():
 
     def __init__(self, name='csr0', description='Control and status register 0', address=None, **args):
         self._bitfields = []
+        self._globcfg = None  # bound by RegisterMap when the object is added to a register map
 
         self.name = name
         self.description = description
         self.address = address
         self.etc = args
+
+    def set_globcfg(self, globcfg):
+        """Bind a global configuration to the object and all of its bit fields.
+
+        It is done automatically for all objects inside a register map.
+        """
+        self._globcfg = globcfg
+        for bf in self._bitfields:
+            bf.set_globcfg(globcfg)
 
     def __eq__(self, other):
         if self.__class__ != other.__class__:
@@ -77,7 +87,8 @@ class Register():
         """Get bit field by name or index"""
         try:
             if utils.is_str(key):
-                key = utils.force_name_case(key)
+                case = self._globcfg['force_name_case'] if self._globcfg is not None else None
+                key = utils.force_name_case(key, case)
                 return next(bf for bf in self if bf.name == key)
             else:
                 return self._bitfields[key]
@@ -92,12 +103,13 @@ class Register():
     @property
     def name(self):
         """Name of the register."""
-        return utils.force_name_case(self._name)
+        case = self._globcfg['force_name_case'] if self._globcfg is not None else None
+        return utils.force_name_case(self._name, case)
 
     @name.setter
     def name(self, value):
         if not utils.is_str(value):
-            raise ValueError("'name' attribute has to be 'str', but '%s' provided for the register!" % type(value))
+            raise CorsairError("'name' attribute has to be 'str', but '%s' provided for the register!" % type(value))
         self._name = value
 
     @property
@@ -117,8 +129,8 @@ class Register():
     @description.setter
     def description(self, value):
         if not utils.is_str(value):
-            raise ValueError("'description' attribute has to be 'str', but '%s' provided for '%s' register!" %
-                             (type(value), self.name))
+            raise CorsairError("'description' attribute has to be 'str', but '%s' provided for '%s' register!" %
+                               (type(value), self.name))
         self._description = value
 
     @property
@@ -135,28 +147,25 @@ class Register():
         """Add bit field or list of bit feilds.
 
         Bit fields are automatically sorted and stored in the ascending order of msb attributes.
+
+        :raises CorsairError: if a bit field conflicts with bit fields already present in the register
         """
         # hack to handle single elements
         new_bitfields = utils.listify(new_bitfields)
 
         # add bit fields to list one by one
         for bf in new_bitfields:
-            # check existance
-            assert bf.name not in self.bitfield_names, \
-                "Bit field with name '%s' is already present in '%s' register!" % (bf.name, self.name)
-            # check fields overlapping
-            overlaps = [set(bf.bits).intersection(set(old_bf.bits)) for old_bf in self._bitfields]
-            overlaps_names = [self.bitfield_names[i] for i, ovl in enumerate(overlaps) if ovl]
-            assert not (self.bitfields and overlaps_names), \
-                "Position of a bit field '%s' conflicts with other bit field(s): %s!" % (bf.name, repr(overlaps_names))
-            # check bit field conflicts with data width
-            data_width = config.globcfg['data_width']
-            assert bf.msb < data_width, \
-                "Field '%s' (msb=%d) exceeds interface data width %d!" % \
-                (bf.name, bf.msb, data_width)
-            # if we are here - all is ok and bit field can be added
+            # bind a global configuration of the owner to the bit field if the register is already bound
+            if self._globcfg is not None:
+                bf.set_globcfg(self._globcfg)
+            # check name uniqueness
+            if utils.cmp_name(bf.name, self._globcfg) in [utils.cmp_name(name, self._globcfg) for name in self.bitfield_names]:
+                raise CorsairError("Bit field with name '%s' is already present in '%s' register!" %
+                                   (bf.name, self.name))
+            # check fields overlapping, same rules as in validate()
+            check_bf_overlaps(self, bf)
+            # insert bit field so that ascending msb order is not broken
             try:
-                # find position to insert bit field and not to break ascending order of bit field msb positions
                 bf_idx = next(i for i, old_bf in enumerate(self._bitfields) if old_bf.msb > bf.msb)
                 self._bitfields.insert(bf_idx, bf)
             except StopIteration:
@@ -166,7 +175,7 @@ class Register():
 
     @property
     def reset(self):
-        """Reset value of the refister after reset."""
+        """Reset value of the register after reset."""
         init = 0
         for bf in self:
             init |= bf.reset << bf.lsb
@@ -182,34 +191,49 @@ class Register():
             return 'rw'
 
     def validate(self):
-        """Validate parameters of the register."""
+        """Validate parameters of the register.
+
+        :raises CorsairError: on any problem with register or bit field attributes
+        """
         # name
-        assert self.name, "Empty register name is not allowed!"
-        assert utils.is_first_letter(self.name), \
-            "'name' value '%s' for the register is wrong! Must start from a letter." % (self.name)
+        if not self.name:
+            raise CorsairError("Empty register name is not allowed!")
+        if not utils.is_first_letter(self.name):
+            raise CorsairError("'name' value '%s' for the register is wrong! Must start from a letter." % (self.name))
 
         # address
-        assert utils.is_non_neg_int(self.address), \
-            "Address value '%s' for '%s' is wrong! Only non-negative integers are allowed." % (self.address, self.name)
+        if not utils.is_non_neg_int(self.address):
+            raise CorsairError("Address value '%s' for '%s' is wrong! Only non-negative integers are allowed." %
+                               (self.address, self.name))
 
-        # bit fields overlapping
+        # bit field names must be unique
+        cmp_names = [utils.cmp_name(name, self._globcfg) for name in self.bitfield_names]
         for bf in self._bitfields:
-            overlaps = [set(bf.bits).intersection(set(bf_.bits)) for bf_ in self._bitfields]
-            overlaps_names = [self.bitfield_names[i] for i, ovl in enumerate(overlaps) if ovl]
-            overlaps_names.pop(overlaps_names.index(bf.name))
-            assert not overlaps_names, \
-                "Position and size of a bit field '%s' conflicts with other bit field(s): %s!" % \
-                (bf.name, repr(overlaps_names))
+            if cmp_names.count(utils.cmp_name(bf.name, self._globcfg)) != 1:
+                raise CorsairError("Bitfield '%s' name is not unique!" % (bf.name))
 
-        # bit fields vs data_width
-        data_width = config.globcfg['data_width']
+        # bit fields overlapping, same rules as in add_bitfields()
         for bf in self._bitfields:
-            assert bf.msb < data_width, \
-                "Field '%s' (msb=%d) exceeds interface data width %d!" % \
-                (bf.name, bf.msb, data_width)
+            check_bf_overlaps(self, bf, skip_name=bf.name)
 
         # bit fields
         for bf in self.bitfields:
-            assert self.bitfield_names.count(bf.name) == 1, \
-                "Bitfield '%s' name is not unique!" % (bf.name)
             bf.validate()
+
+
+def check_bf_overlaps(register, bitfield, skip_name=None):
+    """Check that a bit field does not overlap with other bit fields of a register.
+
+    Shared check used by :meth:`Register.add_bitfields` and :meth:`Register.validate`
+    so that bit field overlap rules live in a single place.
+
+    :param register: register with bit fields to check against
+    :param bitfield: bit field to check
+    :param skip_name: name of a bit field to skip (itself during full validation)
+    :raises CorsairError: on any overlap
+    """
+    conflicts = [old_bf.name for old_bf in register
+                 if old_bf.name != skip_name and set(old_bf.bits) & set(bitfield.bits)]
+    if conflicts:
+        raise CorsairError("Position and size of a bit field '%s' conflicts with other bit field(s): %s!" %
+                           (bitfield.name, conflicts))

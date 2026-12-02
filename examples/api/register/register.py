@@ -5,7 +5,7 @@
 """
 
 import copy
-from corsair import BitField, Register, config
+from corsair import BitField, CorsairError, Register, RegisterMap, config
 
 # create
 csr_cnt = Register('CNT', 'Counter for some events', 0x10)
@@ -73,11 +73,13 @@ csr_cnt.validate()
 # global configuration is important
 globcfg = config.default_globcfg()
 globcfg['data_width'] = 16
-config.set_globcfg(globcfg)
+rmap = RegisterMap(globcfg)
 try:
     rega = Register('REGA', 'Register A', 0x10)
     rega.add_bitfields(BitField('BFA', 'Bitfield A', lsb=0, width=32))
-except AssertionError as e:
+    # a bit field must fit into interface data width of a register map it's added to
+    rmap.add_registers(rega)
+except CorsairError as e:
     print(e)
 
 # add extra properties

@@ -3,18 +3,16 @@
 
 """ Create register map and generate outputs with Corsair library
 """
-from corsair import BitField, Register, RegisterMap, EnumValue, generators, config
+from corsair import BitField, Register, RegisterMap, EnumValue, generators, config, CorsairError
 
 # global configuration
 globcfg = config.default_globcfg()
 globcfg['data_width'] = 32
 globcfg['address_width'] = 16
 globcfg['register_reset'] = 'async_neg'
-# make sure you've aplied global configuration before doing anything else
-config.set_globcfg(globcfg)
 
-# register map
-rmap = RegisterMap()
+# register map with a bound global configuration
+rmap = RegisterMap(globcfg)
 
 rmap.add_registers(Register('DATA', 'Data register', 0x0).add_bitfields([
     BitField("FIFO", "Write to push value to TX FIFO, read to get data from RX FIFO",

@@ -1,6 +1,12 @@
 # Corsair
 
-⚠️🚨⚠️ **The code for version 1.x is frozen — no new features or bug fixes will be made. More details in [release 2.x roadmap](https://github.com/esynr3z/corsair/discussions/97).** ⚠️🚨⚠️
+> ### 🏴‍☠️ This is Marauder — a maintained fork of Corsair
+>
+> The [original Corsair project](https://github.com/esynr3z/corsair) has been **archived on GitHub**, and upstream froze the 1.x line (see the [release 2.x roadmap](https://github.com/esynr3z/corsair/discussions/97)). The planned 2.x rewrite **stalled on the archived `dev2` branch and never reached PyPI** — `1.0.4` is still the newest installable Corsair, so the 1.x line is where the working tool lives.
+>
+> I like this tool far too much to let it stagnate, so I've forked it as **Marauder**, which **continues the 1.x line**. The goal is straightforward: **keep Corsair alive and moving** — take on support for existing users, fix bugs, and add new features and generators. If Corsair was part of your flow, Marauder is intended to be a drop-in continuation of it.
+>
+> Bug reports, feature requests and pull requests are all welcome here. Huge thanks to [@esynr3z](https://github.com/esynr3z) for building Corsair in the first place — Marauder exists entirely on that foundation, and the original MIT license and attribution are retained.
 
 ![corsair_logo](docs/img/logo.png)
 

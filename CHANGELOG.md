@@ -1,3 +1,23 @@
+## Unreleased
+
+**Breaking changes in the Python API. The command line workflow (`csrconfig` based) is unchanged, only the library API is affected.**
+
+* Validation errors now raise `CorsairError` (subclass of `ValueError`) instead of `AssertionError`, so they can no longer be stripped by running Python with `-O`
+* Removed the module level global configuration singleton (`corsair.config.globcfg` and `corsair.config.set_globcfg`):
+    * `RegisterMap` now accepts a `globcfg` dictionary as a constructor argument and owns its copy of the configuration (`RegisterMap(globcfg)`), missing keys fall back to defaults, wrong values fail with `CorsairError`
+    * Generators accept an explicit `globcfg` kwarg; if not provided, they fall back to `RegisterMap.globcfg` of the passed register map, or to default values
+    * Register, bit field and enum objects get their configuration bound automatically when added to a register map, so name case forcing is no longer affected by later global config changes
+* Interface data width checks of bit fields moved from `Register` to `RegisterMap` (data width is a property of a register map interface, not of a standalone register)
+* All file I/O is done with explicit UTF-8 encoding, fixed leaked file handles in config module
+* Fixed a wrong variable in the `register_reset` validation error message
+* Fixed a global mutation of `yaml.Dumper` by the YAML generator (a local dumper class is used instead)
+* Fixed `Generator.make_target()` method mutating the object it is called on
+* Fixed wrong column check in `ReadTxt` generator that was silently dropping reset values
+* Unknown options in the `[globcfg]` section of a `csrconfig` file and in `RegisterMap(globcfg)` are rejected with a clear error (typo protection)
+* Duplicate-name checks are now aware of case forcing even for objects not yet added to a register map (names that would collide after `force_name_case` binding are rejected at insertion)
+* Fixed a wrong variable in the Verilog header template: bit field `*_MASK` defines were generated from the register address instead of the field mask
+* CLI reports wrong arguments of custom generators as a friendly error instead of a traceback
+
 ## 1.0.4 (2023-03-17)
 
 * Fix rolh/roll missing latch bug
