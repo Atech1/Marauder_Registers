@@ -83,7 +83,7 @@ Hardware options Description
 ``l``            Lock. Add signal to lock the field (to prevent any changes).
 ``a``            Access. Add signals to notify when bus access to the field is performed
 ``q``            Queue. Enable queue (LIFO, FIFO) access
-``f``            Fixed. Enable fixed mode (field is a constant)
+``f``            Fixed. The field is a constant (see the note below).
 ``n``            None. No hardware access to the field.
 ================ =======================================================================================================
 
@@ -91,6 +91,16 @@ Set of hardware options is just a string like ``q``, ``ioel``. There are few rul
 
 * Options ``n``, ``f``, ``q`` can be used only alone
 * Any combination of ``i``, ``o``, ``u``, ``c``, ``s``, ``l``, ``a`` is allowed
+
+.. note::
+
+    The ``f`` (fixed) option makes the bit field a **constant**. Hardware has no access
+    to it, so no input or output port is generated for the field. The value is taken from
+    the bit field ``reset`` attribute: the generated HDL holds the field at that value and
+    synthesis folds it into a constant, so the field costs no flip-flops or logic.
+
+    ``f`` can only be used alone (it cannot be combined with other hardware options) and
+    is normally paired with the ``ro`` access mode.
 
 These are just some ideas of how bit field access mode and hardware options can be combined with each other.
 Of course, full list of possible combinations is quite bigger, but these ones cover most of the cases.
@@ -109,7 +119,7 @@ Access   Hardware Description
 ``rw1c`` ``s``    Software can read current state and write 1 to clear the field. Hardware can set the value.
 ``rw1s`` ``c``    Software can read current state and write 1 to set the field. Hardware can clear the value.
 ``ro``   ``i``    Software can only read the field. Hardware assign current state to some internal variable.
-``ro``   ``f``    Software can only read the constatnt value from the field. Hardware has no access to the field.
+``ro``   ``f``    Software can only read the constant value from the field. Hardware has no access to the field.
 ``ro``   ``ie``   Software can only read the field. Hardware can update the value when enable signal is active.
 ``ro``   ``q``    Software can only read data from the field. Hardware transform this to the queue read operation.
 ``roc``  ``ie``   Software can only read data from the field, field is cleared after read. Hardware can update the value when enable signal is active.

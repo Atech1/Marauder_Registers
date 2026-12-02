@@ -8,6 +8,14 @@
 * Validation now runs with GHDL and NVC for VHDL; the CI no longer installs ModelSim
 * Fixed VHDL generation for the `lb` interface: `wready`/`rvalid` output ports were read internally, which is illegal in VHDL-93
 
+### Known issues
+
+* VHDL generation produces a file that does not analyze when a `roll` or `rolh` bit field is wider than 1 bit (inherited from Corsair 1.0.4). The template emits `(others => '1')` / `(others => '0')` as the right-hand operand of a comparison, which GHDL, NVC and Vivado reject (`'others' choice not allowed for an aggregate in this context` / `index range of array aggregate with others choice cannot be determined from the context`). Both the read-clear test and the `hardware: i` latch test are affected, so the whole generated VHDL file is unusable. Workarounds: keep the field 1 bit wide, or post-process the comparison operands into width-sized literals. The proper fix is to use width-sized literals in `regmap_vhdl.j2`.
+
+### Planned features
+
+* RAM-backed homogeneous regions (`storage = ram` per map/region): emit `type mem_t is array (0..1023)` with one write port and a registered read instead of one storage register, write comparator and read-mux leg per entry. This is a large win for big software-only tables (976 x 32 bits is about one 36 Kb BRAM) and a regression for small blocks, so it must be opt-in. Open design points before implementation: the region has to be homogeneous and side-effect free (`rw`, `hardware: n`, no `roc`/`roll`/`rolh`/`w1c`/`w1s`/`wosc`/`i`/`e`/`l`/`c`/`s`/`q`/`a`), contiguous and aligned; BRAM has no reset, so either require zero reset values with RAM initialization or add a reset sweep; hardware access needs a memory interface or a true dual-port RAM; byte strobes and read-during-write (read-first, to match the current scalar behaviour) have to be part of the contract; and the read mux needs a registered region-select flop to keep the 1-tick Local Bus latency and avoid corrupting a pending read when `raddr` changes. Requires a first-class `Memory`/`Region` object plus updates to all generators (HDL, headers, docs, Python, JSON/YAML/TXT, cocotb). Targeted at 2.x; a custom generator can prototype it on 1.x.
+
 ## 1.1.0 (2026-12-01)
 
 **First release of the Marauder fork.**
