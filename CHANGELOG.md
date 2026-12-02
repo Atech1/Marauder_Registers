@@ -1,3 +1,11 @@
+## Unreleased
+
+* HDL bench tests (`tests/hdl`) now use [cocotb](https://www.cocotb.org/) instead of SystemVerilog testbenches driven by ModelSim/Vivado
+* Python bus functional models cover the Local Bus, APB, AXI-Lite and Avalon-MM interfaces for both Verilog and VHDL register maps
+* Added cocotb bench tests for the generated APB, AXI-Lite and Avalon-MM to Local Bus bridges
+* Validation now runs with GHDL and NVC for VHDL; the CI no longer installs ModelSim
+* Fixed VHDL generation for the `lb` interface: `wready`/`rvalid` output ports were read internally, which is illegal in VHDL-93
+
 ## 1.1.0 (2026-12-01)
 
 **First release of the Marauder fork.**

@@ -41,20 +41,39 @@ You can also install `PEP8 Git Commit Hook <https://gist.github.com/esynr3z/206e
 Testing
 =======
 
-Install PyTest:
+Install PyTest and the cocotb test runner:
 
 ::
 
-    python3 -m pip install -U pytest pytest-xdist
+    python3 -m pip install -U pytest pytest-xdist cocotb
 
-HDL tests use Modelsim, so make sure that Modelsim is installed and visible in PATH.
-
-
-Run tests from the root folder on all available cores:
+The HDL bench tests in ``tests/hdl`` are written with `cocotb <https://www.cocotb.org/>`_
+and need an HDL simulator. VHDL is currently tested with GHDL and NVC:
 
 ::
 
-    pytest -v -n auto
+    # Debian/Ubuntu
+    sudo apt-get install -y ghdl
+
+NVC is also supported and is the default VHDL simulator on Windows; install
+it from your package manager or from https://github.com/nickg/nvc/releases.
+
+Verilog tests use Icarus Verilog and are skipped when ``iverilog`` is not in
+``PATH``. They are not part of the current validation flow.
+
+Run tests from the root folder on all available cores. Select the simulator
+with the ``SIM`` environment variable:
+
+::
+
+    SIM=ghdl pytest -v -n auto
+    SIM=nvc pytest -v -n auto
+
+Without ``SIM``, VHDL uses GHDL on Linux/macOS and NVC on Windows, while
+Verilog uses Icarus Verilog. The cocotb test modules are in
+``tests/hdl/cocotb``; VHDL register-map tests cover the APB, AXI-Lite,
+Avalon-MM and Local Bus interfaces, and bridge tests cover the APB, AXI-Lite
+and Avalon-MM to Local Bus bridges.
 
 Run tests for docstrings:
 

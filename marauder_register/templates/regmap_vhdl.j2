@@ -107,6 +107,17 @@ end process;
 csr_{{ reg.name.lower() }}_rdata
 {%- endmacro %}
 
+{#- Local Bus ready/valid signals.
+    The generated Local Bus ports are outputs and VHDL-93 does not allow
+    reading output ports, so use internal signals and assign the ports. #}
+{% macro sig_wready() %}
+{{ 'wready_int' if interface == 'lb' else 'wready' }}
+{%- endmacro %}
+
+{% macro sig_rvalid() %}
+{{ 'rvalid_int' if interface == 'lb' else 'rvalid' }}
+{%- endmacro %}
+
 {#- port: bitfield output #}
 {% macro port_bf_out(reg, bf) %}
 csr_{{ reg.name.lower() }}_{{ bf.name.lower() }}_out
@@ -302,6 +313,9 @@ architecture rtl of {{ module_name }} is
 {{ axil_signals(regmap_embed=True) }}
 {% elif interface == 'amm' %}
 {{ amm_signals(regmap_embed=True) }}
+{% else %}
+signal wready_int : {{ range_decl(0, False) }};
+signal rvalid_int : {{ range_decl(0, False) }};
 {% endif %}
 {% for reg in rmap %}
 signal {{ sig_csr_rdata(reg) }} : {{ range_decl(config['data_width'] - 1) }};
@@ -342,6 +356,10 @@ signal rdata_ff : {{ range_decl(config['data_width'] - 1) }};
 signal rvalid_ff : {{ range_decl(0, False) }};
 begin
 
+{% if interface == 'lb' %}
+wready <= wready_int;
+rvalid <= rvalid_int;
+{% endif %}
 {% if interface == 'apb' %}
 {{ apb_core() }}
 {% elif interface == 'axil' %}
@@ -384,10 +402,10 @@ begin
 -----------------------
         {% if 'a' in bf.hardware %}
             {% if 'o' in bf.hardware %}
-{{ port_bf_waccess(reg, bf) }} <= wready and {{ sig_csr_wen(reg) }};
+{{ port_bf_waccess(reg, bf) }} <= {{ sig_wready() }} and {{ sig_csr_wen(reg) }};
             {% endif %}
             {% if 'i' in bf.hardware %}
-{{ port_bf_raccess(reg, bf) }} <= rvalid and {{ sig_csr_ren(reg) }};
+{{ port_bf_raccess(reg, bf) }} <= {{ sig_rvalid() }} and {{ sig_csr_ren(reg) }};
             {% endif %}
         {% endif %}
 
@@ -519,9 +537,9 @@ wready_drv <=
 {% if tmp.fifo_cnt %}
     '1';
 
-wready <= wready_drv;
+{{ sig_wready() }} <= wready_drv;
 {% else %}
-wready <= '1';
+{{ sig_wready() }} <= '1';
 {% endif %}
 
 --------------------------------------------------------------------------------
@@ -553,7 +571,7 @@ rdata <= rdata_ff;
 -- Read data valid
 --------------------------------------------------------------------------------
 {{ process_begin(sig='rvalid_ff')}}
-    if ((ren = '1') and (rvalid = '1')) then
+    if ((ren = '1') and ({{ sig_rvalid() }} = '1')) then
         rvalid_ff <= '0';
     elsif (ren = '1') then
         rvalid_ff <= '1';
@@ -575,9 +593,9 @@ rvalid_drv <=
 {% if tmp.fifo_cnt %}
     rvalid_ff;
 
-rvalid <= rvalid_drv;
+{{ sig_rvalid() }} <= rvalid_drv;
 {% else %}
-rvalid <= rvalid_ff;
+{{ sig_rvalid() }} <= rvalid_ff;
 {% endif %}
 
 end architecture;

@@ -1,91 +1,123 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-"""Tests for regmap module
+"""Tests for the generated register map using cocotb.
+
+The generated RTL is exercised through a Python testbench (see
+``tests/hdl/cocotb/tb_rmap.py``).  VHDL is validated with GHDL and NVC.
+Verilog tests use Icarus Verilog and are skipped when it is not available.
+Select a simulator with the ``SIM`` environment variable.
 """
 
+import os
+import shutil
 import sys
-sys.path.insert(0, '../..')
+from pathlib import Path
+
 import pytest
-from sim import Simulator, CliArgs, path_join, parent_dir
-from marauder_register import config, generators, RegisterMap, Register, BitField
+from cocotb_tools.runner import get_runner
+
+from marauder_register import config, generators
+
+TEST_DIR = Path(__file__).resolve().parent
+COCOTB_DIR = TEST_DIR / 'cocotb'
+
+# Make the cocotb test modules and the shared register map importable in the
+# simulator process.  cocotb builds PYTHONPATH from sys.path.
+for path in (str(COCOTB_DIR), str(TEST_DIR.parents[1])):
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
+from hdl_rmap import make_rmap  # noqa: E402
+
+DATA_WIDTH = 32
+ADDRESS_WIDTH = 12
+
+SIMULATOR = os.environ.get('SIM') or os.environ.get('MARAUDER_SIM')
+SIM_EXECUTABLES = {
+    'icarus': 'iverilog',
+    'verilator': 'verilator',
+    'ghdl': 'ghdl',
+    'nvc': 'nvc',
+}
+VERILOG_SIMULATORS = {'icarus', 'verilator'}
+VHDL_SIMULATORS = {'ghdl', 'nvc'}
 
 
-TEST_DIR = parent_dir(__file__)
+def select_simulator(hdl):
+    """Pick a simulator for the requested HDL."""
+    if SIMULATOR:
+        return SIMULATOR
+    if hdl == 'verilog':
+        return 'icarus'
+    # cocotb's GHDL VPI plugin does not load reliably with the UCRT64 GHDL
+    # build on native Windows, so prefer NVC there.
+    if os.name == 'nt' and shutil.which('nvc'):
+        return 'nvc'
+    return 'ghdl'
+
+
+def skip_unavailable(sim, hdl):
+    """Skip the test when the selected simulator cannot run this HDL."""
+    allowed = VERILOG_SIMULATORS if hdl == 'verilog' else VHDL_SIMULATORS
+    if sim not in allowed:
+        pytest.skip("simulator '%s' does not support %s" % (sim, hdl))
+    executable = SIM_EXECUTABLES.get(sim)
+    if executable is None:
+        pytest.skip("unsupported simulator '%s'" % sim)
+    if shutil.which(executable) is None:
+        pytest.skip("simulator executable '%s' not found in PATH" % executable)
 
 
 def gen_rtl(tmpdir, interface, reset, hdl):
-    # global configuration
+    """Generate the register map RTL under test."""
     globcfg = config.default_globcfg()
-    globcfg['data_width'] = 32
-    globcfg['address_width'] = 12
+    globcfg['data_width'] = DATA_WIDTH
+    globcfg['address_width'] = ADDRESS_WIDTH
     globcfg['register_reset'] = reset
-
-    # register map with a bound global configuration
-    rmap = RegisterMap(globcfg)
-    rmap.add_registers(Register('REGRW', 'register rw', 0x0).add_bitfields([
-        BitField("BFO", "bitfield o", width=3, lsb=1, access='rw', reset=5, hardware='o'),
-        BitField("BFIOE", "bitfield ioe", width=4, lsb=4, access='rw', hardware='ioe'),
-        BitField("BFIOEA", "bitfield ioa", width=2, lsb=8, access='rw', hardware='ioea'),
-        BitField("BFOL", "bitfield ol", width=8, lsb=10, access='rw', hardware='ol'),
-        BitField("BFOS", "bitfield os", width=1, lsb=18, access='rw', hardware='os'),
-        BitField("BFOC", "bitfield oc", width=1, lsb=23, access='rw', hardware='oc'),
-        BitField("BFN", "bitfield n", width=8, lsb=24, access='rw', hardware='n'),
-    ]))
-    rmap.add_registers(Register('REGRWQ', 'register rw queue', 0x4).add_bitfields([
-        BitField("BFIOQ", "bitfield ioq", width=12, lsb=0, access='rw', hardware='q'),
-    ]))
-    rmap.add_registers(Register('REGRW1X', 'register rw1x', 0x8).add_bitfields([
-        BitField("BFC", "bitfield rw1c s", width=1, lsb=1, access='rw1c', hardware='s'),
-        BitField("BFS", "bitfield rw1s c", width=1, lsb=4, access='rw1s', reset=1, hardware='c'),
-    ]))
-    rmap.add_registers(Register('REGRO', 'register ro', 0x10).add_bitfields([
-        BitField("BFI", "bitfield ro i", width=8, lsb=0, access='ro', hardware='i'),
-        BitField("BFF", "bitfield ro f", width=4, lsb=8, access='ro', hardware='f', reset=13),
-        BitField("BFIE", "bitfield ro ie", width=4, lsb=12, access='ro', hardware='ie'),
-    ]))
-    rmap.add_registers(Register('REGROC', 'register ro', 0x14).add_bitfields([
-        BitField("BFIE", "bitfield roc ie", width=16, lsb=0, access='roc', hardware='ie'),
-    ]))
-    rmap.add_registers(Register('REGROQ', 'register ro queue', 0x20).add_bitfields([
-        BitField("BFIQ", "bitfield ro iq", width=24, lsb=0, access='ro', hardware='q'),
-    ]))
-    rmap.add_registers(Register('REGROLX', 'register roll / rolh', 0x24).add_bitfields([
-        BitField("BFLL", "bitfield roll i", width=1, lsb=0, access='roll', reset=1, hardware='i'),
-        BitField("BFLH", "bitfield rolh i", width=1, lsb=16, access='rolh', hardware='i'),
-        BitField("BFLLE", "bitfield roll ie", width=1, lsb=23, access='roll', reset=1, hardware='ie'),
-        BitField("BFLHE", "bitfield rolh ie", width=1, lsb=28, access='rolh', hardware='ie'),
-    ]))
-    rmap.add_registers(Register('REGWO', 'register wo / wosc', 0x28).add_bitfields([
-        BitField("BFWO", "bitfield wo o", width=4, lsb=8, access='wo', hardware='o'),
-        BitField("BFSC", "bitfield wosc o", width=1, lsb=16, access='wosc', hardware='o'),
-    ]))
-    rmap.add_registers(Register('REGWOQ', 'register wo queue', 0x30).add_bitfields([
-        BitField("BFOQ", "bitfield wo oq", width=24, lsb=0, access='wo', hardware='q'),
-    ]))
+    rmap = make_rmap(globcfg)
 
     if hdl == 'vhdl':
-        regmap_path = path_join(tmpdir, 'regs.vhd')
-        generators.Vhdl(rmap, regmap_path, read_filler=0xdeadc0de, interface=interface).generate()
+        regmap_path = Path(tmpdir) / 'regs.vhd'
+        generators.Vhdl(rmap, str(regmap_path),
+                         read_filler=0xdeadc0de, interface=interface).generate()
     else:
-        regmap_path = path_join(tmpdir, 'regs.v')
-        generators.Verilog(rmap, regmap_path, read_filler=0xdeadc0de, interface=interface).generate()
-
-    header_path = path_join(tmpdir, 'regs.vh')
-    generators.VerilogHeader(rmap, header_path).generate()
-
-    package_path = path_join(tmpdir, 'regs_pkg.sv')
-    generators.SystemVerilogPackage(rmap, package_path).generate()
-
-    return (package_path, regmap_path)
+        regmap_path = Path(tmpdir) / 'regs.v'
+        generators.Verilog(rmap, str(regmap_path),
+                           read_filler=0xdeadc0de, interface=interface).generate()
+    return regmap_path
 
 
-@pytest.fixture()
-def simtool():
-    return 'modelsim'
+def run_bench(tmpdir, sim, hdl, regmap_path, testcase):
+    """Build the RTL and run one cocotb testcase."""
+    build_dir = Path(tmpdir) / 'sim_build'
+    top = regmap_path.stem
+
+    build_args = []
+    if sim == 'verilator':
+        # Keep internal signals visible for the roll/rolh tests.
+        build_args = ['--public-flat-rw']
+
+    runner = get_runner(sim)
+    runner.build(
+        sources=[str(regmap_path)],
+        hdl_toplevel=top,
+        build_dir=str(build_dir),
+        build_args=build_args,
+        timescale=('1ns', '1ps') if hdl == 'verilog' else None,
+        always=True,
+    )
+    runner.test(
+        test_module='tb_rmap',
+        hdl_toplevel=top,
+        testcase=testcase,
+        build_dir=str(build_dir),
+        # Run from the build directory so GHDL/NVC find their libraries.
+        test_dir=str(build_dir),
+    )
 
 
-@pytest.fixture(params=['apb', 'axil', 'amm'])
+@pytest.fixture(params=['apb', 'axil', 'amm', 'lb'])
 def interface(request):
     return request.param
 
@@ -100,56 +132,14 @@ def reset(request):
     return request.param
 
 
-@pytest.fixture(params=['tb_rw', 'tb_wo', 'tb_ro'])
-def tb(request):
-    return request.param
+@pytest.mark.parametrize('tb', ['test_rw', 'test_ro', 'test_wo'])
+def test_rmap(tmp_path, monkeypatch, tb, interface, reset, hdl):
+    sim = select_simulator(hdl)
+    skip_unavailable(sim, hdl)
 
-
-def test(tmpdir, tb, interface, reset, hdl, simtool, defines=[], gui=False, pytest_run=True):
-    # create sim
-    tb_dir = path_join(TEST_DIR, 'test_rmap')
-    beh_dir = path_join(TEST_DIR, 'beh')
-    sim = Simulator(name=simtool, gui=gui, cwd=tmpdir)
-    sim.incdirs += [tmpdir, tb_dir, beh_dir]
-    sim.sources += [path_join(tb_dir, '%s.sv' % tb)]
-    sim.sources += beh_dir.glob('*.sv')
-    sim.defines += defines
-    sim.top = tb
-    sim.setup()
-    # prepare test
-    src = gen_rtl(tmpdir, interface, reset, hdl)
-    sim.sources = list(src) + sim.sources
-    sim.defines += [
-        'INTERFACE_%s' % interface.upper(),
-        'RESET_ACTIVE=%d' % ('pos' in reset),
-    ]
-    # run sim
-    sim.run()
-    if pytest_run:
-        assert sim.is_passed
-
-
-if __name__ == '__main__':
-    # run script with key -h to see help
-    cli = CliArgs(default_test='test')
-    cli.args_parser.add_argument('--tb', default='tb_rw', metavar='<tb>', dest='tb',
-                                 help="run testbench named <tb>; default is 'tb_rw'")
-    cli.args_parser.add_argument('--interface', default='apb', metavar='<interface>', dest='interface',
-                                 help="interface <interface> to register map; default is 'apb'")
-    cli.args_parser.add_argument('--reset', default='sync_pos', metavar='<reset>', dest='reset',
-                                 help="reset <reset> for interface registers; default is 'sync_pos'")
-    cli.args_parser.add_argument('--hdl', default='verilog', metavar='<hdl>', dest='hdl',
-                                 help="choosen HDL; default is 'verilog'")
-    args = cli.parse()
-    try:
-        globals()[args.test](tmpdir='work',
-                             tb=args.tb,
-                             interface=args.interface,
-                             reset=args.reset,
-                             hdl=args.hdl,
-                             simtool=args.simtool,
-                             gui=args.gui,
-                             defines=args.defines,
-                             pytest_run=False)
-    except KeyError:
-        print("There is no test with name '%s'!" % args.test)
+    regmap_path = gen_rtl(tmp_path, interface, reset, hdl)
+    monkeypatch.setenv('MARAUDER_INTERFACE', interface)
+    monkeypatch.setenv('MARAUDER_RESET', reset)
+    monkeypatch.setenv('MARAUDER_DATA_WIDTH', str(DATA_WIDTH))
+    monkeypatch.setenv('MARAUDER_ADDRESS_WIDTH', str(ADDRESS_WIDTH))
+    run_bench(tmp_path, sim, hdl, regmap_path, tb)

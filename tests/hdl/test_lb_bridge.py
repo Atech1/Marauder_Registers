@@ -1,22 +1,62 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-"""Tests for generated bridges
-"""
+"""Tests for the generated bus-to-Local-Bus bridges using cocotb."""
 
+import os
+import shutil
 import sys
-sys.path.insert(0, '../..')
+from pathlib import Path
+
 import pytest
-from sim import Simulator, CliArgs, path_join, parent_dir
-import marauder_register
+from cocotb_tools.runner import get_runner
+
+from marauder_register import config, generators
+
+TEST_DIR = Path(__file__).resolve().parent
+COCOTB_DIR = TEST_DIR / 'cocotb'
+
+for path in (str(COCOTB_DIR), str(TEST_DIR.parents[1])):
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
+SIMULATOR = os.environ.get('SIM') or os.environ.get('MARAUDER_SIM')
+SIM_EXECUTABLES = {
+    'icarus': 'iverilog',
+    'verilator': 'verilator',
+    'ghdl': 'ghdl',
+    'nvc': 'nvc',
+}
+VERILOG_SIMULATORS = {'icarus', 'verilator'}
+VHDL_SIMULATORS = {'ghdl', 'nvc'}
 
 
-TEST_DIR = parent_dir(__file__)
+def select_simulator(hdl):
+    """Pick a simulator for the requested HDL."""
+    if SIMULATOR:
+        return SIMULATOR
+    if hdl == 'verilog':
+        return 'icarus'
+    if os.name == 'nt' and shutil.which('nvc'):
+        return 'nvc'
+    return 'ghdl'
+
+
+def skip_unavailable(sim, hdl):
+    """Skip the test when the selected simulator cannot run this HDL."""
+    allowed = VERILOG_SIMULATORS if hdl == 'verilog' else VHDL_SIMULATORS
+    if sim not in allowed:
+        pytest.skip("simulator '%s' does not support %s" % (sim, hdl))
+    executable = SIM_EXECUTABLES.get(sim)
+    if executable is None:
+        pytest.skip("unsupported simulator '%s'" % sim)
+    if shutil.which(executable) is None:
+        pytest.skip("simulator executable '%s' not found in PATH" % executable)
 
 
 def make_globcfg(reset=None):
     """Create a global configuration for bridge generation."""
-    globcfg = marauder_register.config.default_globcfg()
+    globcfg = config.default_globcfg()
     if reset is not None:
         globcfg['register_reset'] = reset
     return globcfg
@@ -25,17 +65,39 @@ def make_globcfg(reset=None):
 def gen_bridge(tmpdir, bridge, reset, hdl):
     globcfg = make_globcfg(reset)
     if hdl == 'vhdl':
-        bridge_path = path_join(tmpdir, '%s2lb.vhd' % bridge)
-        marauder_register.generators.LbBridgeVhdl(path=bridge_path, bridge_type=bridge, globcfg=globcfg).generate()
+        bridge_path = Path(tmpdir) / ('%s2lb.vhd' % bridge)
+        generators.LbBridgeVhdl(path=str(bridge_path), bridge_type=bridge,
+                                globcfg=globcfg).generate()
     else:
-        bridge_path = path_join(tmpdir, '%s2lb.v' % bridge)
-        marauder_register.generators.LbBridgeVerilog(path=bridge_path, bridge_type=bridge, globcfg=globcfg).generate()
+        bridge_path = Path(tmpdir) / ('%s2lb.v' % bridge)
+        generators.LbBridgeVerilog(path=str(bridge_path), bridge_type=bridge,
+                                   globcfg=globcfg).generate()
     return bridge_path
 
 
-@pytest.fixture()
-def simtool():
-    return 'modelsim'
+def run_bench(tmpdir, sim, hdl, bridge_path):
+    build_dir = Path(tmpdir) / 'sim_build'
+    top = bridge_path.stem
+
+    build_args = []
+    if sim == 'verilator':
+        build_args = ['--public-flat-rw']
+
+    runner = get_runner(sim)
+    runner.build(
+        sources=[str(bridge_path)],
+        hdl_toplevel=top,
+        build_dir=str(build_dir),
+        build_args=build_args,
+        timescale=('1ns', '1ps') if hdl == 'verilog' else None,
+        always=True,
+    )
+    runner.test(
+        test_module='tb_bridge',
+        hdl_toplevel=top,
+        build_dir=str(build_dir),
+        test_dir=str(build_dir),
+    )
 
 
 @pytest.fixture(params=['apb', 'axil', 'amm'])
@@ -53,51 +115,11 @@ def reset(request):
     return request.param
 
 
-def test(tmpdir, bridge, reset, hdl, simtool, defines=[], gui=False, pytest_run=True):
-    # create sim
-    tb_dir = path_join(TEST_DIR, 'test_lb_bridge')
-    beh_dir = path_join(TEST_DIR, 'beh')
-    sim = Simulator(name=simtool, gui=gui, cwd=tmpdir)
-    sim.incdirs += [tmpdir, tb_dir, beh_dir]
-    sim.sources += [path_join(tb_dir, 'tb.sv')]
-    sim.sources += beh_dir.glob('*.sv')
-    sim.defines += defines
-    sim.top = 'tb'
-    sim.setup()
-    # prepare test
-    dut_src = gen_bridge(tmpdir, bridge, reset, hdl)
-    sim.sources += [dut_src]
-    globcfg = make_globcfg(reset)
-    sim.defines += [
-        'DUT_DATA_W=%s' % globcfg['data_width'],
-        'DUT_ADDR_W=%s' % globcfg['address_width'],
-        'DUT_%s' % bridge.upper(),
-        'RESET_ACTIVE=%d' % ('pos' in reset),
-    ]
-    # run sim
-    sim.run()
-    if pytest_run:
-        assert sim.is_passed
+def test_lb_bridge(tmp_path, monkeypatch, bridge, reset, hdl):
+    sim = select_simulator(hdl)
+    skip_unavailable(sim, hdl)
 
-
-if __name__ == '__main__':
-    # run script with key -h to see help
-    cli = CliArgs(default_test='test')
-    cli.args_parser.add_argument('--bridge', default='apb', metavar='<bridge>', dest='bridge',
-                                 help="bridge <bridge> to LocalBus; default is 'apb'")
-    cli.args_parser.add_argument('--hdl', default='verilog', metavar='<hdl>', dest='hdl',
-                                 help="choosen HDL; default is 'verilog'")
-    cli.args_parser.add_argument('--reset', default='sync_pos', metavar='<reset>', dest='reset',
-                                 help="reset <reset> for bridge registers; default is 'sync_pos'")
-    args = cli.parse()
-    try:
-        globals()[args.test](tmpdir='work',
-                             bridge=args.bridge,
-                             reset=args.reset,
-                             hdl=args.hdl,
-                             simtool=args.simtool,
-                             gui=args.gui,
-                             defines=args.defines,
-                             pytest_run=False)
-    except KeyError:
-        print("There is no test with name '%s'!" % args.test)
+    bridge_path = gen_bridge(tmp_path, bridge, reset, hdl)
+    monkeypatch.setenv('MARAUDER_BRIDGE', bridge)
+    monkeypatch.setenv('MARAUDER_RESET', reset)
+    run_bench(tmp_path, sim, hdl, bridge_path)
