@@ -12,6 +12,12 @@ Marauder manual
 
 .. toctree::
    :maxdepth: 2
+   :caption: Verification
+
+   cocotb.rst
+
+.. toctree::
+   :maxdepth: 2
    :caption: Protocols
 
    apb.rst

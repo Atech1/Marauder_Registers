@@ -24,6 +24,7 @@ Marauder is a tool that makes it easy to create and maintain control and status 
 - Generation of software-related files: C header, Python module
 - Extensibility: support of external file generators
 - API: creation of custom workflow with marauder API
+- Verification: generated cocotb testbench with per-register tests
 
 The documentation is in the [docs](docs/index.rst) directory of this repository (Sphinx sources).
 
@@ -112,6 +113,23 @@ marauder -h
 ```
 
 If you looking for some more examples please check `examples` folder.
+
+## Testbench generation
+
+Marauder can also generate a cocotb testbench for the register map. Add a
+`CocotbBench` target to `csrconfig`:
+
+```ini
+[regs_tb]
+path = tb/regs_tb.py
+interface = axil
+generator = CocotbBench
+```
+
+Then run `marauder` as usual. The generated module contains one cocotb test
+per register and can be run with the cocotb runner or a cocotb Makefile.
+See the [Generated testbenches](docs/cocotb.rst) documentation for the full
+workflow and limitations.
 
 ## Development
 

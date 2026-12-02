@@ -22,6 +22,7 @@ Features
 * Generation of software-related files: C header, Python module
 * Extensibility: support of external file generators
 * API: creation of custom workflow with `marauder_register` API
+* Verification: generated cocotb testbenches (see :ref:`cocotb`)
 
 
 Installing

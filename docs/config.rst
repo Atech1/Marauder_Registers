@@ -27,6 +27,11 @@ Example of csrconfig is below:
     path = regs.h
     generator = CHeader
 
+    [regs_tb]
+    path = tb/regs_tb.py
+    interface = axil
+    generator = CocotbBench
+
 It has one special section ``globcfg`` for global parameters, and one or many sections for generation targets.
 
 globcfg section
@@ -303,7 +308,7 @@ CocotbBench
 +---------------+---------------+-----------+-----------------------------------------+
 
 The generated module contains one cocotb test case per register and uses the
-reusable bench infrastructure from :mod:`marauder_register.cocotb_bench`.
+reusable bench infrastructure from ``marauder_register.cocotb_bench``.
 It must be run against the HDL generated for the same register map and
 interface. For example, with a cocotb Makefile:
 
@@ -315,3 +320,6 @@ interface. For example, with a cocotb Makefile:
     TOPLEVEL = regs
     MODULE = regs_tb
     include $(shell cocotb-config --makefiles)/Makefile.sim
+
+See :ref:`Generated testbenches <cocotb>` for the full workflow, coverage and
+limitations.
