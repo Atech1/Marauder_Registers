@@ -10,6 +10,8 @@
 
 ![marauder_logo](https://raw.githubusercontent.com/Atech1/Marauder_Registers/master/docs/img/logo.png)
 
+[![tests](https://img.shields.io/github/actions/workflow/status/Atech1/Marauder_Registers/test-on-push.yml?label=tests&branch=master)](https://github.com/Atech1/Marauder_Registers/actions/workflows/test-on-push.yml)
+[![published](https://img.shields.io/pypi/v/marauder-register?label=published)](https://pypi.org/project/marauder-register/)
 
 Marauder is a tool that makes it easy to create and maintain control and status register (CSR) map for any HDL project. It allows you to describe your register map in a single file and then generate HDL code, headers, documentation and other things. This effectively eliminates any mismatches between hardware, software and documentation of your IP-core.
 
