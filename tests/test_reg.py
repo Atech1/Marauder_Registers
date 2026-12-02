@@ -5,7 +5,7 @@
 """
 
 import pytest
-from corsair import CorsairError, Register, BitField
+from marauder import MarauderError, Register, BitField
 import copy
 
 
@@ -13,7 +13,7 @@ def test_create():
     """Test of a register creation."""
     # create with defaults
     reg = Register()
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         # address is None by default
         reg.validate()
 
@@ -59,7 +59,7 @@ def test_name():
     with pytest.raises(ValueError):
         reg.name = 5
     reg.name = '5cde'
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         reg.validate()
 
 
@@ -92,7 +92,7 @@ def test_address():
     with pytest.raises(ValueError):
         reg.address = 'zz'
     reg.address = None
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         reg.validate()
 
 
@@ -135,7 +135,7 @@ def test_field_name_conflict():
     """Test of adding a field with a name that already present in a register."""
     reg = Register('REGA', 'Register A')
     reg.add_bitfields(BitField('bf_a', 'Bit field A', lsb=0))
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         reg.add_bitfields(BitField('bf_a', 'Bit field A', lsb=0))
 
 
@@ -144,7 +144,7 @@ def test_field_position_conflict():
     reg = Register('REGA', 'Register A')
     reg.add_bitfields(BitField('bf_a', 'Bit field A', lsb=0, width=8))
     reg.add_bitfields(BitField('bf_b', 'Bit field B', lsb=8, width=8))
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         reg.add_bitfields(BitField('bf_c', 'Bit field C', lsb=4, width=10))
 
 
@@ -165,7 +165,7 @@ def test_field_case_conflict():
     """
     reg = Register('REGA', 'Register A')
     reg.add_bitfields(BitField('BFA', 'Bit field A', lsb=0, width=3))
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         reg.add_bitfields(BitField('bfa', 'Bit field B', lsb=16, width=1))
 
 
@@ -176,7 +176,7 @@ def test_bitfields_unique():
     reg.add_bitfields(BitField('bf_a', 'Bit field A', lsb=0, width=3))
     reg.add_bitfields(BitField('bf_b', 'Bit field B', lsb=16, width=1))
     reg[1].name = 'bf_a'
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         reg.validate()
 
 

@@ -17,9 +17,9 @@ sys.path.insert(0, os.path.abspath('./..'))
 
 # -- Project information -----------------------------------------------------
 
-project = 'Corsair'
-copyright = '2021, esynr3z'
-author = 'esynr3z'
+project = 'Marauder'
+copyright = '2026, the Marauder fork contributors; 2021, esynr3z (original Corsair)'
+author = 'the Marauder fork contributors; esynr3z (original Corsair)'
 
 
 # -- General configuration ---------------------------------------------------
@@ -39,7 +39,7 @@ extensions = [
 source_suffix = ['.rst', '.md']
 
 doctest_global_setup = '''
-from corsair import *
+from marauder import *
 '''
 
 # to inline SVG with wafeforms (JS script enabled by default)

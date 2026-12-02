@@ -4,6 +4,6 @@
 Configuration
 =============
 
-.. automodule:: corsair.config
+.. automodule:: marauder.config
    :members:
    :undoc-members:

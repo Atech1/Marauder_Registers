@@ -4,9 +4,9 @@
 Configuration file
 ==================
 
-Corsair uses simple flat INI configuration file called ``csrconfig``. It is used for the two things:
+Marauder uses simple flat INI configuration file called ``csrconfig``. It is used for the two things:
 
-- to pass global parameters to corsair
+- to pass global parameters to marauder
 - to specify all generation targets with their attributes
 
 Example of csrconfig is below:
@@ -116,13 +116,13 @@ Or to use custom created one:
     [target]
     generator = custom_generator.py::MyCustomGenerator
 
-If you are interesting in expanding corsair functionality, there is the `example <https://github.com/esynr3z/corsair/tree/master/examples/custom_generator>`_ of how to build your own
-generator and use it with corsair CLI.
+If you are interesting in expanding marauder functionality, there is the `example <https://github.com/esynr3z/corsair/tree/master/examples/custom_generator>`_ of how to build your own
+generator and use it with marauder CLI.
 
 Generators
 ==========
 
-Corsair provides many built-in generators:
+Marauder provides many built-in generators:
 
 ======================== ================================================================
 Generator                Description

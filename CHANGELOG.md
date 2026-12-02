@@ -1,10 +1,18 @@
-## Unreleased
+## 1.1.0 (2026-12-01)
 
-**Breaking changes in the Python API. The command line workflow (`csrconfig` based) is unchanged, only the library API is affected.**
+**First release of the Marauder fork.**
 
-* Validation errors now raise `CorsairError` (subclass of `ValueError`) instead of `AssertionError`, so they can no longer be stripped by running Python with `-O`
+The fork of [Corsair](https://github.com/esynr3z/corsair) takes over the maintenance of the frozen 1.x line and is renamed:
+
+* Package, import name and CLI entry point renamed from `corsair` to `marauder`: install with `pip install marauder`, run `marauder` from the command line, import with `import marauder`. There are no compatibility shims - all references have to be renamed once
+* Modernized packaging: `pyproject.toml` replaces `setup.py`, version is self-contained (`marauder/_version.py`, no GitPython at build time), minimum Python is 3.8
+* Publish workflow rebuilt on `python -m build` with `twine check` and PyPI upload via the official GitHub action
+
+**Breaking changes in the Python API. The command line workflow (`csrconfig` based) is unchanged except for the executable name, only the library API is affected.**
+
+* Validation errors now raise `MarauderError` (subclass of `ValueError`) instead of `AssertionError`, so they can no longer be stripped by running Python with `-O`
 * Removed the module level global configuration singleton (`corsair.config.globcfg` and `corsair.config.set_globcfg`):
-    * `RegisterMap` now accepts a `globcfg` dictionary as a constructor argument and owns its copy of the configuration (`RegisterMap(globcfg)`), missing keys fall back to defaults, wrong values fail with `CorsairError`
+    * `RegisterMap` now accepts a `globcfg` dictionary as a constructor argument and owns its copy of the configuration (`RegisterMap(globcfg)`), missing keys fall back to defaults, wrong values fail with `MarauderError`
     * Generators accept an explicit `globcfg` kwarg; if not provided, they fall back to `RegisterMap.globcfg` of the passed register map, or to default values
     * Register, bit field and enum objects get their configuration bound automatically when added to a register map, so name case forcing is no longer affected by later global config changes
 * Interface data width checks of bit fields moved from `Register` to `RegisterMap` (data width is a property of a register map interface, not of a standalone register)

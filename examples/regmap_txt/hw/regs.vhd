@@ -1,6 +1,7 @@
 
 
--- Created with Corsair vgit-latest
+
+-- Created with Marauder v1.1.0
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -53,7 +54,6 @@ port(
 end entity;
 
 architecture rtl of regs is
-subtype ADDR_T is std_logic_vector(15 downto 0);
 
 signal wready : std_logic;
 signal waddr  : std_logic_vector(ADDR_W-1 downto 0);
@@ -190,9 +190,9 @@ end process;
 -- [0x0] - DATA - Data register
 --------------------------------------------------------------------------------
 
-csr_data_wen <= wen when (waddr = "0000000000000000") else '0'; -- 0x0
+csr_data_wen <= wen when (waddr = std_logic_vector(to_unsigned(0, ADDR_W))) else '0'; -- 0x0
 
-csr_data_ren <= ren when (raddr = "0000000000000000") else '0'; -- 0x0
+csr_data_ren <= ren when (raddr = std_logic_vector(to_unsigned(0, ADDR_W))) else '0'; -- 0x0
 process (clk) begin
 if rising_edge(clk) then
 if (rst = '1') then
@@ -246,9 +246,9 @@ end process;
 --------------------------------------------------------------------------------
 csr_ctrl_rdata(31 downto 16) <= (others => '0');
 
-csr_ctrl_wen <= wen when (waddr = "0000000000000100") else '0'; -- 0x4
+csr_ctrl_wen <= wen when (waddr = std_logic_vector(to_unsigned(4, ADDR_W))) else '0'; -- 0x4
 
-csr_ctrl_ren <= ren when (raddr = "0000000000000100") else '0'; -- 0x4
+csr_ctrl_ren <= ren when (raddr = std_logic_vector(to_unsigned(4, ADDR_W))) else '0'; -- 0x4
 process (clk) begin
 if rising_edge(clk) then
 if (rst = '1') then
@@ -297,7 +297,7 @@ end process;
 csr_status_rdata(31 downto 8) <= (others => '0');
 
 
-csr_status_ren <= ren when (raddr = "0000000000001000") else '0'; -- 0x8
+csr_status_ren <= ren when (raddr = std_logic_vector(to_unsigned(8, ADDR_W))) else '0'; -- 0x8
 process (clk) begin
 if rising_edge(clk) then
 if (rst = '1') then
@@ -335,7 +335,7 @@ end process;
 --------------------------------------------------------------------------------
 csr_start_rdata(31 downto 1) <= (others => '0');
 
-csr_start_wen <= wen when (waddr = "0000000100000000") else '0'; -- 0x100
+csr_start_wen <= wen when (waddr = std_logic_vector(to_unsigned(256, ADDR_W))) else '0'; -- 0x100
 
 -----------------------
 -- Bit field:
@@ -379,13 +379,17 @@ if (rst = '1') then
     rdata_ff <= "00000000000000000000000000000000"; -- 0x0
 else
     if (ren = '1') then
-        case ADDR_T'(raddr) is
-            when "0000000000000000" => rdata_ff <= csr_data_rdata; -- 0x0
-            when "0000000000000100" => rdata_ff <= csr_ctrl_rdata; -- 0x4
-            when "0000000000001000" => rdata_ff <= csr_status_rdata; -- 0x8
-            when "0000000100000000" => rdata_ff <= csr_start_rdata; -- 0x100
-            when others => rdata_ff <= "00000000000000000000000000000000"; -- 0x0
-        end case;
+        if raddr = std_logic_vector(to_unsigned(0, ADDR_W)) then -- 0x0
+            rdata_ff <= csr_data_rdata;
+        elsif raddr = std_logic_vector(to_unsigned(4, ADDR_W)) then -- 0x4
+            rdata_ff <= csr_ctrl_rdata;
+        elsif raddr = std_logic_vector(to_unsigned(8, ADDR_W)) then -- 0x8
+            rdata_ff <= csr_status_rdata;
+        elsif raddr = std_logic_vector(to_unsigned(256, ADDR_W)) then -- 0x100
+            rdata_ff <= csr_start_rdata;
+        else 
+            rdata_ff <= "00000000000000000000000000000000"; -- 0x0
+        end if;
     else
         rdata_ff <= "00000000000000000000000000000000"; -- 0x0
     end if;

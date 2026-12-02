@@ -4,9 +4,9 @@
 """Bit field module tests
 """
 
-from corsair.enum import EnumValue
+from marauder.enum import EnumValue
 import pytest
-from corsair import BitField, CorsairError
+from marauder import BitField, MarauderError
 import copy
 
 
@@ -53,7 +53,7 @@ def test_name():
     with pytest.raises(ValueError):
         bf.name = 5
     bf.name = '5cde'
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         bf.validate()
 
 
@@ -139,7 +139,7 @@ def test_access():
     with pytest.raises(ValueError):
         bf.access = 5
     bf.access = 'w0'
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         bf.validate()
 
 
@@ -156,7 +156,7 @@ def test_hardware():
         bf.hardware = 'rw'
     bf.access = 'rw'
     bf.hardware = 'iq'
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         bf.validate()
 
 
@@ -222,7 +222,7 @@ def test_enum_name_conflict():
     """Test of adding an enum  with a name that already present in a bitfield"""
     bf = BitField('bf_a', 'Bit field A')
     bf.add_enums(EnumValue('enum_a', 0, 'Enum A'))
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         bf.add_enums(EnumValue('enum_a', 1, 'Enum B',))
 
 
@@ -230,7 +230,7 @@ def test_enum_value_conflict():
     """Test of adding an enum with a value that already present in a bitfield"""
     bf = BitField('bf_a', 'Bit field A')
     bf.add_enums(EnumValue('enum_a', 0, 'Enum A'))
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         bf.add_enums(EnumValue('enum_b', 0, 'Enum B'))
 
 
@@ -247,7 +247,7 @@ def test_enum_order():
 def test_enum_width_conflict():
     """Wait exception when enum value bit length exce exceeds bitfield width."""
     bf = BitField('bf_a', 'Bit field A', width=2)
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         bf.add_enums(EnumValue('enum_a', 8, 'Enum A'))
 
 
@@ -258,7 +258,7 @@ def test_enum_case_conflict():
     """
     bf = BitField('bf_a', 'Bit field A', width=8)
     bf.add_enums(EnumValue('FOO', 0, 'Enum A'))
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         bf.add_enums(EnumValue('Foo', 1, 'Enum B'))
 
 
@@ -269,14 +269,14 @@ def test_enum_unique():
     bf.add_enums(EnumValue('enum_a', 3, 'Enum A'))
     bf.add_enums(EnumValue('enum_b', 0, 'Enum B'))
     bf[1].name = 'enum_b'
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         bf.validate()
     # value
     bf = BitField('bf_a', 'Bit field A', width=8)
     bf.add_enums(EnumValue('enum_a', 3, 'Enum A',))
     bf.add_enums(EnumValue('enum_b', 0, 'Enum B',))
     bf['enum_b'].value = 3
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         bf.validate()
 
 

@@ -5,7 +5,7 @@
 """
 
 from . import utils
-from .exceptions import CorsairError
+from .exceptions import MarauderError
 
 
 class BitField():
@@ -131,7 +131,7 @@ class BitField():
     @name.setter
     def name(self, value):
         if not utils.is_str(value):
-            raise CorsairError("'name' attribute has to be 'str', but '%s' provided for the bitfield!" % type(value))
+            raise MarauderError("'name' attribute has to be 'str', but '%s' provided for the bitfield!" % type(value))
         self._name = value
 
     @property
@@ -142,7 +142,7 @@ class BitField():
     @description.setter
     def description(self, value):
         if not utils.is_str(value):
-            raise CorsairError("'description' attribute has to be 'str', but '%s' provided for '%s' bitfield!" %
+            raise MarauderError("'description' attribute has to be 'str', but '%s' provided for '%s' bitfield!" %
                                (type(value), self.name))
         self._description = value
 
@@ -181,7 +181,7 @@ class BitField():
     @access.setter
     def access(self, value):
         if not utils.is_str(value):
-            raise CorsairError("'access' attribute has to be 'str', but '%s' provided for '%s' bitfield!" %
+            raise MarauderError("'access' attribute has to be 'str', but '%s' provided for '%s' bitfield!" %
                                (type(value), self.name))
         self._access = value
 
@@ -193,12 +193,12 @@ class BitField():
     @hardware.setter
     def hardware(self, value):
         if not utils.is_str(value):
-            raise CorsairError("'hardware' attribute has to be 'str', but '%s' provided for '%s' bitfield!" %
+            raise MarauderError("'hardware' attribute has to be 'str', but '%s' provided for '%s' bitfield!" %
                                (type(value), self.name))
         value = value.lower()
         for ch in value:
             if ch not in "iocselaqfn":
-                raise CorsairError("Unknown attribute '%s' for 'hardware' property of the '%s' bitfield!" %
+                raise MarauderError("Unknown attribute '%s' for 'hardware' property of the '%s' bitfield!" %
                                    (ch, self.name))
         self._hardware = value
 
@@ -238,7 +238,7 @@ class BitField():
 
         Enums are automatically sorted and stored in the ascending order of value attributes.
 
-        :raises CorsairError: if an enum conflicts with enums already present in the bitfield
+        :raises MarauderError: if an enum conflicts with enums already present in the bitfield
         """
         # hack to handle single elements
         new_enums = utils.listify(new_enums)
@@ -277,61 +277,61 @@ class BitField():
     def validate(self):
         """Validate parameters of the bit field.
 
-        :raises CorsairError: on any problem with bit field attributes
+        :raises MarauderError: on any problem with bit field attributes
         """
         # name
         if not self.name:
-            raise CorsairError("Empty bitfield name is not allowed!")
+            raise MarauderError("Empty bitfield name is not allowed!")
         if not utils.is_first_letter(self.name):
-            raise CorsairError("Name value '%s' for is wrong! Must start from a letter." % (self.name))
+            raise MarauderError("Name value '%s' for is wrong! Must start from a letter." % (self.name))
 
         # reset
         if not utils.is_non_neg_int(self.reset):
-            raise CorsairError("Reset value '%s' for '%s' is wrong! Only non-negative integers are allowed." %
+            raise MarauderError("Reset value '%s' for '%s' is wrong! Only non-negative integers are allowed." %
                                (self.reset, self.name))
 
         # width
         if not self.width:
-            raise CorsairError("Empty bitfield width is not allowed!")
+            raise MarauderError("Empty bitfield width is not allowed!")
         if not utils.is_pos_int(self.width):
-            raise CorsairError("Width value '%s' for '%s' is wrong! Only positive integers are allowed." %
+            raise MarauderError("Width value '%s' for '%s' is wrong! Only positive integers are allowed." %
                                (self.width, self.name))
 
         # lsb
         if not utils.is_non_neg_int(self.lsb):
-            raise CorsairError("LSB value '%s' for '%s' is wrong! Only non-negative integers are allowed." %
+            raise MarauderError("LSB value '%s' for '%s' is wrong! Only non-negative integers are allowed." %
                                (self.lsb, self.name))
 
         # access
         access_allowed = ['rw', 'rw1c', 'rw1s', 'rw1t', 'ro', 'roc', 'roll', 'rolh', 'wo', 'wosc']
         if self.access not in access_allowed:
-            raise CorsairError("Unknown access mode '%s' for '%s' field!" % (self.access, self.name))
+            raise MarauderError("Unknown access mode '%s' for '%s' field!" % (self.access, self.name))
 
         # hardware
         if 'q' in self.hardware or 'n' in self.hardware or 'f' in self.hardware:
             if len(self.hardware) != 1:
-                raise CorsairError("Wrong hardware mode '%s' for field '%s'!" % (self.hardware, self.name))
+                raise MarauderError("Wrong hardware mode '%s' for field '%s'!" % (self.hardware, self.name))
         else:
             wrong_hw = list(set(self.hardware) - (set(self.hardware) & set('ioecsla')))
             if wrong_hw != []:
-                raise CorsairError("Wrong hardware mode(s) '%s' in '%s' for the field '%s'!" %
+                raise MarauderError("Wrong hardware mode(s) '%s' in '%s' for the field '%s'!" %
                                    (wrong_hw, self.hardware, self.name))
         if 'q' in self.hardware:
             q_access_allowed = ['rw', 'ro', 'wo']
             if self.access not in q_access_allowed:
-                raise CorsairError("Hardware mode 'q' is allowed to use only with '%s'!" % (q_access_allowed))
+                raise MarauderError("Hardware mode 'q' is allowed to use only with '%s'!" % (q_access_allowed))
 
         # enums
         enum_values = [enum.value for enum in self]
         cmp_names = [utils.cmp_name(enum.name, self._globcfg) for enum in self]
         for enum in self.enums:
             if enum.value.bit_length() > self.width:
-                raise CorsairError("Enum '%s' value %d exceeds bitfield width %d!" %
+                raise MarauderError("Enum '%s' value %d exceeds bitfield width %d!" %
                                    (enum.name, enum.value, self.width))
             if cmp_names.count(utils.cmp_name(enum.name, self._globcfg)) != 1:
-                raise CorsairError("Enum '%s' name is not unique!" % (enum.name))
+                raise MarauderError("Enum '%s' name is not unique!" % (enum.name))
             if enum_values.count(enum.value) != 1:
-                raise CorsairError("Enum '%s' value is not unique!" % (enum.value))
+                raise MarauderError("Enum '%s' value is not unique!" % (enum.value))
             enum.validate()
 
 
@@ -341,17 +341,17 @@ def check_enum_conflicts(bitfield, enum):
     Shared insertion-time check used by :meth:`BitField.add_enums` so that all
     enum consistency rules live in a single place.
 
-    :raises CorsairError: on any conflict
+    :raises MarauderError: on any conflict
     """
     # check existance
     if utils.cmp_name(enum.name, bitfield._globcfg) in [utils.cmp_name(e.name, bitfield._globcfg) for e in bitfield]:
-        raise CorsairError("Enum with name '%s' is already present in '%s' bitfield!" %
+        raise MarauderError("Enum with name '%s' is already present in '%s' bitfield!" %
                            (enum.name, bitfield.name))
     # check enum value is unique
     if enum.value in [old_enum.value for old_enum in bitfield]:
-        raise CorsairError("Enum with value '%d' is already present in '%s' bitfield!" %
+        raise MarauderError("Enum with value '%d' is already present in '%s' bitfield!" %
                            (enum.value, bitfield.name))
     # check enum conflicts with bitfield width
     if enum.value.bit_length() > bitfield.width:
-        raise CorsairError("Enum '%s' value %d exceeds bitfield width %d!" %
+        raise MarauderError("Enum '%s' value %d exceeds bitfield width %d!" %
                            (enum.name, enum.value, bitfield.width))

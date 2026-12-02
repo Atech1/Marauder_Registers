@@ -7,7 +7,7 @@
 import json
 
 import pytest
-from corsair import config, CorsairError, Register, BitField, RegisterMap
+from marauder import config, MarauderError, Register, BitField, RegisterMap
 import copy
 
 
@@ -39,7 +39,7 @@ def test_create_with_config():
     assert rmap.globcfg['data_width'] == 16
     assert rmap.globcfg['address_width'] == 16
     # unknown keys are ignored, but wrong values are not
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         RegisterMap({'data_width': 'wrong'})
 
 
@@ -94,14 +94,14 @@ def test_reg_name_conflict():
     """Test of adding register with a name that already present in a map."""
     rmap = RegisterMap()
     rmap.add_registers(Register('reg_a', 'Register A', 0x8))
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         rmap.add_registers(Register('reg_a', 'Register A copypaste', 0x8))
 
 
 def test_reg_no_addr_first():
     """Test of adding first register with no address to a map"""
     rmap = RegisterMap()
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         rmap.add_registers(Register('reg_a', 'Register A'))
 
 
@@ -109,7 +109,7 @@ def test_reg_no_addr_no_incr():
     """Test of adding register with no address to a map when address auto increment is deisabled."""
     rmap = RegisterMap()
     rmap.add_registers(Register('reg_a', 'Register A', 0x0))
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         rmap.add_registers(Register('reg_b', 'Register B'))
 
 
@@ -119,7 +119,7 @@ def test_reg_addr_align_data_width():
     globcfg['address_alignment'] = 'data_width'
     globcfg['data_width'] = 32
     rmap = RegisterMap(globcfg)
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         rmap.add_registers(Register('reg_a', 'Register A', 0x2))
 
 
@@ -128,7 +128,7 @@ def test_reg_addr_align_custom():
     globcfg = config.default_globcfg()
     globcfg['address_alignment'] = 128
     rmap = RegisterMap(globcfg)
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         rmap.add_registers(Register('reg_a', 'Register A', 0x4))
 
 
@@ -146,7 +146,7 @@ def test_reg_addr_conflict():
     """Test of adding register with an address that already present in a map."""
     rmap = RegisterMap()
     rmap.add_registers(Register('reg_a', 'Register A', 0x0))
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         rmap.add_registers(Register('reg_b', 'Register B', 0x0))
 
 
@@ -189,7 +189,7 @@ def test_reg_addr_auto_incr_align():
     globcfg['address_increment'] = 0x2
     rmap = RegisterMap(globcfg)
     rmap.add_registers(Register('reg_a', 'Register A', 0x0))
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         rmap.add_registers(Register('reg_b', 'Register B'))
 
 
@@ -201,7 +201,7 @@ def test_reg_unique():
         Register('regb', 'Register B', 0x4),
     ])
     rmap[1].name = 'rega'
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         rmap.validate()
 
 
@@ -222,42 +222,42 @@ def test_read_txt_reset(tmpdir):
 
 
 def test_read_broken_file(tmpdir):
-    """Test that broken register map files raise CorsairError."""
+    """Test that broken register map files raise MarauderError."""
     # bad yaml syntax
     yaml_path = str(tmpdir.join('regs.yaml'))
     with open(yaml_path, 'w', encoding='utf-8') as f:
         f.write('regmap: [broken')
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         RegisterMap().read_file(yaml_path)
     # no 'regmap' key
     json_path = str(tmpdir.join('regs.json'))
     with open(json_path, 'w', encoding='utf-8') as f:
         f.write('{}')
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         RegisterMap().read_file(json_path)
     # unknown extension
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         RegisterMap().read_file(str(tmpdir.join('regs.blabla')))
 
 
 def test_read_broken_structure(tmpdir):
-    """Test that structurally broken (but parseable) register map files raise CorsairError."""
+    """Test that structurally broken (but parseable) register map files raise MarauderError."""
     # 'regmap' that is a dict instead of a list of registers
     yaml_path = str(tmpdir.join('regs.yaml'))
     with open(yaml_path, 'w', encoding='utf-8') as f:
         f.write('regmap:\n    name: ctrl\n')
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         RegisterMap().read_file(yaml_path)
     # register without a 'bitfields' key
     json_path = str(tmpdir.join('regs.json'))
     with open(json_path, 'w', encoding='utf-8') as f:
         json.dump({'regmap': [{'name': 'ctrl', 'description': 'test'}]}, f)
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         RegisterMap().read_file(json_path)
     # non UTF-8 input file
     bin_path = tmpdir.join('regs_bad.yaml')
     bin_path.write_binary(b'regmap: [\xff\xfe]\n')
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         RegisterMap().read_file(str(bin_path))
 
 
@@ -275,5 +275,5 @@ def test_bf_datawidth_conflict():
     ])
     # but bit fields musts fit into interface data width when register is added to a map
     assert reg['bf_b'].msb > data_width
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         rmap.add_registers(reg)

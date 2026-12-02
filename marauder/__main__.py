@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-"""Run Corsair from command line with arguments.
+"""Run Marauder from command line with arguments.
 """
 
 import sys
 import os
 import argparse
 from pathlib import Path
-import corsair
+import marauder
 from . import utils
-from .exceptions import CorsairError
+from .exceptions import MarauderError
 from contextlib import contextmanager
 import importlib.util
 
@@ -37,11 +37,11 @@ class ArgumentParser(argparse.ArgumentParser):
 
 def parse_arguments():
     """Parse and validate arguments."""
-    parser = ArgumentParser(prog=corsair.__title__,
-                            description=corsair.__description__)
+    parser = ArgumentParser(prog=marauder.__title__,
+                            description=marauder.__description__)
     parser.add_argument('-v', '--version',
                         action='version',
-                        version='%(prog)s v' + corsair.__version__)
+                        version='%(prog)s v' + marauder.__version__)
     parser.add_argument(metavar='WORKDIR',
                         nargs='?',
                         dest='workdir_path',
@@ -67,36 +67,36 @@ def parse_arguments():
 def generate_templates(format):
     print("... templates format: '%s'" % format)
     # global configuration
-    globcfg = corsair.config.default_globcfg()
+    globcfg = marauder.config.default_globcfg()
     globcfg['data_width'] = 32
     globcfg['address_width'] = 16
     globcfg['register_reset'] = 'sync_pos'
 
     # targets
     targets = {}
-    targets.update(corsair.generators.Verilog(path="hw/regs.v").make_target('v_module'))
-    targets.update(corsair.generators.Vhdl(path="hw/regs.vhd").make_target('vhdl_module'))
-    targets.update(corsair.generators.VerilogHeader(path="hw/regs.vh").make_target('v_header'))
-    targets.update(corsair.generators.SystemVerilogPackage(path="hw/regs_pkg.sv").make_target('sv_pkg'))
-    targets.update(corsair.generators.Python(path="sw/regs.py").make_target('py'))
-    targets.update(corsair.generators.CHeader(path="sw/regs.h").make_target('c_header'))
-    targets.update(corsair.generators.Markdown(path="doc/regs.md", image_dir="md_img").make_target('md_doc'))
-    targets.update(corsair.generators.Asciidoc(path="doc/regs.adoc", image_dir="adoc_img").make_target('asciidoc_doc'))
+    targets.update(marauder.generators.Verilog(path="hw/regs.v").make_target('v_module'))
+    targets.update(marauder.generators.Vhdl(path="hw/regs.vhd").make_target('vhdl_module'))
+    targets.update(marauder.generators.VerilogHeader(path="hw/regs.vh").make_target('v_header'))
+    targets.update(marauder.generators.SystemVerilogPackage(path="hw/regs_pkg.sv").make_target('sv_pkg'))
+    targets.update(marauder.generators.Python(path="sw/regs.py").make_target('py'))
+    targets.update(marauder.generators.CHeader(path="sw/regs.h").make_target('c_header'))
+    targets.update(marauder.generators.Markdown(path="doc/regs.md", image_dir="md_img").make_target('md_doc'))
+    targets.update(marauder.generators.Asciidoc(path="doc/regs.adoc", image_dir="adoc_img").make_target('asciidoc_doc'))
 
     # create templates
     if format == 'txt':
-        rmap = corsair.utils.create_template_simple(globcfg)
+        rmap = marauder.utils.create_template_simple(globcfg)
     else:
-        rmap = corsair.utils.create_template(globcfg)
+        rmap = marauder.utils.create_template(globcfg)
     # register map template
     if format == 'json':
-        gen = corsair.generators.Json(rmap, path='regs.json', globcfg=globcfg)
+        gen = marauder.generators.Json(rmap, path='regs.json', globcfg=globcfg)
         regmap_path = 'regs.json'
     elif format == 'yaml':
-        gen = corsair.generators.Yaml(rmap, path='regs.yaml', globcfg=globcfg)
+        gen = marauder.generators.Yaml(rmap, path='regs.yaml', globcfg=globcfg)
         regmap_path = 'regs.yaml'
     elif format == 'txt':
-        gen = corsair.generators.Txt(rmap, path='regs.txt', globcfg=globcfg)
+        gen = marauder.generators.Txt(rmap, path='regs.txt', globcfg=globcfg)
         regmap_path = 'regs.txt'
     print("... generate register map file '%s'" % regmap_path)
     gen.generate()
@@ -104,7 +104,7 @@ def generate_templates(format):
     config_path = 'csrconfig'
     globcfg['regmap_path'] = regmap_path
     print("... generate configuration file '%s'" % config_path)
-    corsair.config.write_csrconfig(config_path, globcfg, targets)
+    marauder.config.write_csrconfig(config_path, globcfg, targets)
 
 
 def die(msg):
@@ -136,8 +136,8 @@ def app(args):
     # try to read it
     print("... read configuration file '%s'" % config_path)
     try:
-        globcfg, targets = corsair.config.read_csrconfig(config_path)
-    except CorsairError as e:
+        globcfg, targets = marauder.config.read_csrconfig(config_path)
+    except MarauderError as e:
         die(e)
 
     # check if regiter map file path was provided
@@ -156,12 +156,12 @@ def app(args):
             die("Can't find register map file '%s'!" % regmap_path)
         # try to read it
         print("... read register map file '%s'" % regmap_path)
-        rmap = corsair.RegisterMap(globcfg)
+        rmap = marauder.RegisterMap(globcfg)
         try:
             rmap.read_file(regmap_path)
             print("... validate register map")
             rmap.validate()
-        except CorsairError as e:
+        except MarauderError as e:
             die(e)
     else:
         rmap = None
@@ -183,7 +183,7 @@ def app(args):
             custom_module = importlib.util.module_from_spec(spec)
             try:
                 spec.loader.exec_module(custom_module)
-            except CorsairError as e:
+            except MarauderError as e:
                 die(e)
             try:
                 gen_obj = getattr(custom_module, custom_generator_name)
@@ -193,7 +193,7 @@ def app(args):
         else:
             gen_name = targets[t]['generator']
             try:
-                gen_obj = getattr(corsair.generators, gen_name)
+                gen_obj = getattr(marauder.generators, gen_name)
             except AttributeError:
                 die("Generator '%s' does not exist!" % gen_name)
 
@@ -204,7 +204,7 @@ def app(args):
         gen_args.pop('globcfg', None)
         try:
             gen_obj(rmap, globcfg=globcfg, **gen_args).generate()
-        except CorsairError as e:
+        except MarauderError as e:
             die(e)
         except ValueError as e:
             die(e)

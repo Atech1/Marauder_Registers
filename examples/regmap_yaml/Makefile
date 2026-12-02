@@ -5,10 +5,10 @@ export PYTHONPATH := ../../.:$(PYTHONPATH)
 all: generate build
 
 generate:
-	python3 -m corsair -t yaml
+	python3 -m marauder -t yaml
 
 build:
-	python3 -m corsair
+	python3 -m marauder
 
 clean:
 	@rm -rf csrconfig *.yaml hw doc sw

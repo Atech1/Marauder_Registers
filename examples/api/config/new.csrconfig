@@ -6,10 +6,10 @@ register_reset = async_neg
 address_increment = none
 address_alignment = data_width
 force_name_case = none
-the_answer = 58
 
 [target_bar]
 parameter_eggs = spam
+the_answer = 58
 generator = FooGenerator
 
 [v_header]

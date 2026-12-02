@@ -9,25 +9,20 @@ Installation
     Depending on your system, Python executable might be ``python`` or ``python3``.
     If there any permissions issues, add ``--user`` key to the installation scripts.
 
-Install dependencies first:
+Clone the Marauder repository and install the package in editable mode with all
+runtime dependencies (declared in ``pyproject.toml``):
 
 ::
 
-    python3 -m pip install gitpython pyyaml jinja2 wavedrom
+    git clone <repository URL>
+    cd Marauder
+    python3 -m pip install -e .
 
-Then clone GitHub repository and you'll be able to run application from the project root:
-
-::
-
-    git clone https://github.com/esynr3z/corsair.git
-    cd corsair
-    python3 -m corsair --help
-
-Or install it:
+Check that everything is working:
 
 ::
 
-    python3 setup.py install
+    python3 -m marauder --help
 
 
 Code style
@@ -65,7 +60,7 @@ Run tests for docstrings:
 
 ::
 
-    pytest --doctest-modules corsair
+    pytest --doctest-modules marauder
 
 Documentation
 =============

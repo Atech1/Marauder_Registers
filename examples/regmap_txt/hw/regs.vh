@@ -1,4 +1,4 @@
-// Created with Corsair vgit-latest
+// Created with Marauder v1.1.0
 
 `ifndef __REGS_VH
 `define __REGS_VH
@@ -14,7 +14,7 @@
 // DATA.val - Value of the register
 `define CSR_DATA_VAL_WIDTH 32
 `define CSR_DATA_VAL_LSB 0
-`define CSR_DATA_VAL_MASK 32'h0
+`define CSR_DATA_VAL_MASK 32'hffffffff
 `define CSR_DATA_VAL_RESET 32'h0
 
 
@@ -25,7 +25,7 @@
 // CTRL.val - Value of the register
 `define CSR_CTRL_VAL_WIDTH 16
 `define CSR_CTRL_VAL_LSB 0
-`define CSR_CTRL_VAL_MASK 32'h4
+`define CSR_CTRL_VAL_MASK 32'hffff
 `define CSR_CTRL_VAL_RESET 16'h100
 
 
@@ -36,7 +36,7 @@
 // STATUS.val - Value of the register
 `define CSR_STATUS_VAL_WIDTH 8
 `define CSR_STATUS_VAL_LSB 0
-`define CSR_STATUS_VAL_MASK 32'h8
+`define CSR_STATUS_VAL_MASK 32'hff
 `define CSR_STATUS_VAL_RESET 8'h0
 
 
@@ -47,7 +47,7 @@
 // START.val - Value of the register
 `define CSR_START_VAL_WIDTH 1
 `define CSR_START_VAL_LSB 0
-`define CSR_START_VAL_MASK 32'h100
+`define CSR_START_VAL_MASK 32'h1
 `define CSR_START_VAL_RESET 1'h0
 
 

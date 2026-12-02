@@ -1,6 +1,7 @@
 
 
--- Created with Corsair vgit-latest
+
+-- Created with Marauder v1.1.0
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -84,7 +85,6 @@ port(
 end entity;
 
 architecture rtl of regs is
-subtype ADDR_T is std_logic_vector(15 downto 0);
 
 signal wready : std_logic;
 signal waddr  : std_logic_vector(ADDR_W-1 downto 0);
@@ -248,9 +248,9 @@ end process;
 csr_data_rdata(15 downto 8) <= (others => '0');
 csr_data_rdata(31 downto 18) <= (others => '0');
 
-csr_data_wen <= wen when (waddr = "0000000000000100") else '0'; -- 0x4
+csr_data_wen <= wen when (waddr = std_logic_vector(to_unsigned(4, ADDR_W))) else '0'; -- 0x4
 
-csr_data_ren <= ren when (raddr = "0000000000000100") else '0'; -- 0x4
+csr_data_ren <= ren when (raddr = std_logic_vector(to_unsigned(4, ADDR_W))) else '0'; -- 0x4
 process (clk) begin
 if rising_edge(clk) then
 if (rst = '1') then
@@ -315,7 +315,7 @@ if rising_edge(clk) then
 if (rst = '1') then
     csr_data_ferr_ff <= '0'; -- 0x0
 else
-        if (csr_data_ren = '1') then
+        if (csr_data_ren = '1' and csr_data_ren_ff = '0' and csr_data_ferr_ff = '1') then
             csr_data_ferr_ff <= '0';
          elsif (csr_data_ferr_in = '1') then
             csr_data_ferr_ff <= csr_data_ferr_in;
@@ -340,7 +340,7 @@ if rising_edge(clk) then
 if (rst = '1') then
     csr_data_perr_ff <= '0'; -- 0x0
 else
-        if (csr_data_ren = '1') then
+        if (csr_data_ren = '1' and csr_data_ren_ff = '0' and csr_data_perr_ff = '1') then
             csr_data_perr_ff <= '0';
          elsif (csr_data_perr_in = '1') then
             csr_data_perr_ff <= csr_data_perr_in;
@@ -361,7 +361,7 @@ csr_stat_rdata(7 downto 5) <= (others => '0');
 csr_stat_rdata(31 downto 9) <= (others => '0');
 
 
-csr_stat_ren <= ren when (raddr = "0000000000001100") else '0'; -- 0xc
+csr_stat_ren <= ren when (raddr = std_logic_vector(to_unsigned(12, ADDR_W))) else '0'; -- 0xc
 process (clk) begin
 if rising_edge(clk) then
 if (rst = '1') then
@@ -444,9 +444,9 @@ end process;
 csr_ctrl_rdata(3 downto 2) <= (others => '0');
 csr_ctrl_rdata(31 downto 7) <= (others => '0');
 
-csr_ctrl_wen <= wen when (waddr = "0000000000010000") else '0'; -- 0x10
+csr_ctrl_wen <= wen when (waddr = std_logic_vector(to_unsigned(16, ADDR_W))) else '0'; -- 0x10
 
-csr_ctrl_ren <= ren when (raddr = "0000000000010000") else '0'; -- 0x10
+csr_ctrl_ren <= ren when (raddr = std_logic_vector(to_unsigned(16, ADDR_W))) else '0'; -- 0x10
 process (clk) begin
 if rising_edge(clk) then
 if (rst = '1') then
@@ -575,9 +575,9 @@ end process;
 --------------------------------------------------------------------------------
 csr_lpmode_rdata(30 downto 8) <= (others => '0');
 
-csr_lpmode_wen <= wen when (waddr = "0000000000010100") else '0'; -- 0x14
+csr_lpmode_wen <= wen when (waddr = std_logic_vector(to_unsigned(20, ADDR_W))) else '0'; -- 0x14
 
-csr_lpmode_ren <= ren when (raddr = "0000000000010100") else '0'; -- 0x14
+csr_lpmode_ren <= ren when (raddr = std_logic_vector(to_unsigned(20, ADDR_W))) else '0'; -- 0x14
 process (clk) begin
 if rising_edge(clk) then
 if (rst = '1') then
@@ -650,9 +650,9 @@ end process;
 --------------------------------------------------------------------------------
 csr_intstat_rdata(31 downto 2) <= (others => '0');
 
-csr_intstat_wen <= wen when (waddr = "0000000000100000") else '0'; -- 0x20
+csr_intstat_wen <= wen when (waddr = std_logic_vector(to_unsigned(32, ADDR_W))) else '0'; -- 0x20
 
-csr_intstat_ren <= ren when (raddr = "0000000000100000") else '0'; -- 0x20
+csr_intstat_ren <= ren when (raddr = std_logic_vector(to_unsigned(32, ADDR_W))) else '0'; -- 0x20
 process (clk) begin
 if rising_edge(clk) then
 if (rst = '1') then
@@ -727,7 +727,7 @@ end process;
 --------------------------------------------------------------------------------
 
 
-csr_id_ren <= ren when (raddr = "0000000001000000") else '0'; -- 0x40
+csr_id_ren <= ren when (raddr = std_logic_vector(to_unsigned(64, ADDR_W))) else '0'; -- 0x40
 process (clk) begin
 if rising_edge(clk) then
 if (rst = '1') then
@@ -778,15 +778,21 @@ if (rst = '1') then
     rdata_ff <= "00000000000000000000000000000000"; -- 0x0
 else
     if (ren = '1') then
-        case ADDR_T'(raddr) is
-            when "0000000000000100" => rdata_ff <= csr_data_rdata; -- 0x4
-            when "0000000000001100" => rdata_ff <= csr_stat_rdata; -- 0xc
-            when "0000000000010000" => rdata_ff <= csr_ctrl_rdata; -- 0x10
-            when "0000000000010100" => rdata_ff <= csr_lpmode_rdata; -- 0x14
-            when "0000000000100000" => rdata_ff <= csr_intstat_rdata; -- 0x20
-            when "0000000001000000" => rdata_ff <= csr_id_rdata; -- 0x40
-            when others => rdata_ff <= "00000000000000000000000000000000"; -- 0x0
-        end case;
+        if raddr = std_logic_vector(to_unsigned(4, ADDR_W)) then -- 0x4
+            rdata_ff <= csr_data_rdata;
+        elsif raddr = std_logic_vector(to_unsigned(12, ADDR_W)) then -- 0xc
+            rdata_ff <= csr_stat_rdata;
+        elsif raddr = std_logic_vector(to_unsigned(16, ADDR_W)) then -- 0x10
+            rdata_ff <= csr_ctrl_rdata;
+        elsif raddr = std_logic_vector(to_unsigned(20, ADDR_W)) then -- 0x14
+            rdata_ff <= csr_lpmode_rdata;
+        elsif raddr = std_logic_vector(to_unsigned(32, ADDR_W)) then -- 0x20
+            rdata_ff <= csr_intstat_rdata;
+        elsif raddr = std_logic_vector(to_unsigned(64, ADDR_W)) then -- 0x40
+            rdata_ff <= csr_id_rdata;
+        else 
+            rdata_ff <= "00000000000000000000000000000000"; -- 0x0
+        end if;
     else
         rdata_ff <= "00000000000000000000000000000000"; -- 0x0
     end if;
@@ -815,7 +821,7 @@ end process;
 
 
 rvalid_drv <=
-    csr_data_fifo_rvalid_ff when (csr_data_ren = '1') else
+    csr_data_fifo_rvalid_ff when (csr_data_ren_ff = '1') else
     rvalid_ff;
 
 rvalid <= rvalid_drv;

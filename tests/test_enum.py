@@ -5,7 +5,7 @@
 """
 
 import pytest
-from corsair import EnumValue, CorsairError
+from marauder import EnumValue, MarauderError
 import copy
 
 
@@ -76,7 +76,7 @@ def test_value():
     with pytest.raises(ValueError):
         enum.value = 'zz'
     enum.value = -5
-    with pytest.raises(CorsairError):
+    with pytest.raises(MarauderError):
         enum.validate()
 
 

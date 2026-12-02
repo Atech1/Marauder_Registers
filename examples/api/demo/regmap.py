@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-""" Create register map and generate outputs with Corsair library
+""" Create register map and generate outputs with Marauder library
 """
-from corsair import BitField, Register, RegisterMap, EnumValue, generators, config, CorsairError
+from marauder import BitField, Register, RegisterMap, EnumValue, generators, config, MarauderError
 
 # global configuration
 globcfg = config.default_globcfg()

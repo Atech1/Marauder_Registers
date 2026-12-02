@@ -1,4 +1,4 @@
-// Created with Corsair vgit-latest
+// Created with Marauder v1.1.0
 #ifndef __REGS_H
 #define __REGS_H
 

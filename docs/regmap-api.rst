@@ -6,24 +6,24 @@ Register map
 
 EnumValue
 =========
-.. autoclass:: corsair.EnumValue
+.. autoclass:: marauder.EnumValue
    :members:
    :undoc-members:
 
 BitField
 ========
-.. autoclass:: corsair.BitField
+.. autoclass:: marauder.BitField
    :members:
    :undoc-members:
 
 Register
 ========
-.. autoclass:: corsair.Register
+.. autoclass:: marauder.Register
    :members:
    :undoc-members:
 
 RegisterMap
 ===========
-.. autoclass:: corsair.RegisterMap
+.. autoclass:: marauder.RegisterMap
    :members:
    :undoc-members:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-""" Created with Corsair vgit-latest
+""" Created with Marauder v1.1.0
 
 Control/status register map.
 """

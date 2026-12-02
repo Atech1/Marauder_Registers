@@ -6,7 +6,7 @@
 
 from . import utils
 from . import config
-from .exceptions import CorsairError
+from .exceptions import MarauderError
 from .reg import Register
 from .bitfield import BitField
 from .enum import EnumValue
@@ -17,7 +17,7 @@ import yaml
 class RegisterMap():
     """CSR map
 
-    :param globcfg: dictionary with global configuration (see :func:`corsair.config.default_globcfg`).
+    :param globcfg: dictionary with global configuration (see :func:`marauder.config.default_globcfg`).
         Missing keys fall back to default values, unknown keys are rejected. If not provided,
         a default configuration is used.
     """
@@ -103,14 +103,14 @@ class RegisterMap():
     def _addr_resolve(self, reg):
         """Resolve address for a register with no address.
 
-        :raises CorsairError: if an address can't be resolved
+        :raises MarauderError: if an address can't be resolved
         """
         # some error checks
         if len(self) == 0:
-            raise CorsairError("Register '%s' with no address is not allowed to be the first register in a map!" %
+            raise MarauderError("Register '%s' with no address is not allowed to be the first register in a map!" %
                                (reg.name))
         if self.globcfg['address_increment'] == 'none':
-            raise CorsairError("Register '%s' with no address is not allowed when address auto increment is disabled!" %
+            raise MarauderError("Register '%s' with no address is not allowed when address auto increment is disabled!" %
                                (reg.name))
 
         prev_addr = self.regs[-1].address
@@ -125,7 +125,7 @@ class RegisterMap():
     def _addr_check_alignment(self, reg):
         """Check address alignment.
 
-        :raises CorsairError: if an address is not aligned
+        :raises MarauderError: if an address is not aligned
         """
         if self.globcfg['address_alignment'] == 'none':
             align_val = 1
@@ -135,31 +135,31 @@ class RegisterMap():
             align_val = self.globcfg['address_alignment']
 
         if (reg.address % align_val) != 0:
-            raise CorsairError("Register '%s' with address '%d' is not %d bytes alligned!" %
+            raise MarauderError("Register '%s' with address '%d' is not %d bytes alligned!" %
                                (reg.name, reg.address, align_val))
 
     def _addr_check_conflicts(self, reg):
         """Check address conflicts with other registers.
 
-        :raises CorsairError: if an address conflicts
+        :raises MarauderError: if an address conflicts
         """
         for r in self._regs:
             if r is reg:
                 # a register is not conflicting with itself (the case during full map validation)
                 continue
             if r.address == reg.address:
-                raise CorsairError("Register '%s' with address '%d' conflicts with register '%s' with the same address!" %
+                raise MarauderError("Register '%s' with address '%d' conflicts with register '%s' with the same address!" %
                                    (reg.name, reg.address, r.name))
 
     def _check_dwidth(self, reg):
         """Check that bit fields of a register fit into interface data width.
 
-        :raises CorsairError: if a bit field exceeds data width
+        :raises MarauderError: if a bit field exceeds data width
         """
         data_width = self.globcfg['data_width']
         for bf in reg.bitfields:
             if bf.msb >= data_width:
-                raise CorsairError("Field '%s' (msb=%d) of register '%s' exceeds interface data width %d!" %
+                raise MarauderError("Field '%s' (msb=%d) of register '%s' exceeds interface data width %d!" %
                                    (bf.name, bf.msb, reg.name, data_width))
 
     @property
@@ -172,7 +172,7 @@ class RegisterMap():
 
         Register are automatically sorted and stored in the ascending order of addresses.
 
-        :raises CorsairError: if a register conflicts with registers already present in the map
+        :raises MarauderError: if a register conflicts with registers already present in the map
         """
         # hack to handle single elements
         new_regs = utils.listify(new_regs)
@@ -183,7 +183,7 @@ class RegisterMap():
             reg.set_globcfg(self.globcfg)
             # check name uniqueness
             if utils.cmp_name(reg.name, self.globcfg) in [utils.cmp_name(name, self.globcfg) for name in self.reg_names]:
-                raise CorsairError("Register with name '%s' is already present!" % (reg.name))
+                raise MarauderError("Register with name '%s' is already present!" % (reg.name))
             # check bit fields vs interface data width, same rules as in validate()
             self._check_dwidth(reg)
             # apply calculated address if register address is empty
@@ -206,12 +206,12 @@ class RegisterMap():
     def validate(self):
         """Validate the register map.
 
-        :raises CorsairError: on any problem with register map contents or its configuration
+        :raises MarauderError: on any problem with register map contents or its configuration
         """
         cmp_names = [utils.cmp_name(name, self.globcfg) for name in self.reg_names]
         for reg in self.regs:
             if cmp_names.count(utils.cmp_name(reg.name, self.globcfg)) != 1:
-                raise CorsairError("Register '%s' name is not unique!" % (reg.name))
+                raise MarauderError("Register '%s' name is not unique!" % (reg.name))
             # re-check map level rules, same helpers as in add_registers()
             self._check_dwidth(reg)
             if reg.address is not None:
@@ -222,7 +222,7 @@ class RegisterMap():
     def read_file(self, path):
         """Read register map from file (based on extension).
 
-        :raises CorsairError: on any problem with file parsing
+        :raises MarauderError: on any problem with file parsing
         """
         ext = utils.get_file_ext(path)
         if ext in ['.yaml', '.yml']:
@@ -232,53 +232,53 @@ class RegisterMap():
         elif ext == '.txt':
             self.read_txt(path)
         else:
-            raise CorsairError("Unknown extension '%s' of the file '%s'" % (ext, path))
+            raise MarauderError("Unknown extension '%s' of the file '%s'" % (ext, path))
 
     def _get_regmap_data(self, data, path):
         """Extract a 'regmap' section from a parsed file data."""
         try:
             return data['regmap']
         except (KeyError, TypeError):
-            raise CorsairError("File '%s' doesn't contain a 'regmap' key with register map data!" % path)
+            raise MarauderError("File '%s' doesn't contain a 'regmap' key with register map data!" % path)
 
     def read_json(self, path):
         """Read register map from JSON file.
 
-        :raises CorsairError: on any problem with file parsing
+        :raises MarauderError: on any problem with file parsing
         """
         with open(path, 'r', encoding='utf-8') as f:
             try:
                 data = json.load(f)
             except UnicodeDecodeError as e:
-                raise CorsairError("Register map file '%s' is not a valid UTF-8 text file: %s" % (path, e))
+                raise MarauderError("Register map file '%s' is not a valid UTF-8 text file: %s" % (path, e))
             except json.JSONDecodeError as e:
-                raise CorsairError("Can't parse register map JSON file '%s': %s" % (path, e))
+                raise MarauderError("Can't parse register map JSON file '%s': %s" % (path, e))
             self._fill_from_file_data(self._get_regmap_data(data, path), path)
 
     def read_yaml(self, path):
         """Read register map from YAML file.
 
-        :raises CorsairError: on any problem with file parsing
+        :raises MarauderError: on any problem with file parsing
         """
         with open(path, 'r', encoding='utf-8') as f:
             try:
                 data = yaml.safe_load(f)
             except UnicodeDecodeError as e:
-                raise CorsairError("Register map file '%s' is not a valid UTF-8 text file: %s" % (path, e))
+                raise MarauderError("Register map file '%s' is not a valid UTF-8 text file: %s" % (path, e))
             except yaml.YAMLError as e:
-                raise CorsairError("Can't parse register map YAML file '%s': %s" % (path, e))
+                raise MarauderError("Can't parse register map YAML file '%s': %s" % (path, e))
             self._fill_from_file_data(self._get_regmap_data(data, path), path)
 
     def read_txt(self, path):
         """Read register map from text file.
 
-        :raises CorsairError: on any problem with file parsing
+        :raises MarauderError: on any problem with file parsing
         """
         with open(path, 'r', encoding='utf-8') as f:
             try:
                 raw_lines = f.readlines()
             except UnicodeDecodeError as e:
-                raise CorsairError("Register map file '%s' is not a valid UTF-8 text file: %s" % (path, e))
+                raise MarauderError("Register map file '%s' is not a valid UTF-8 text file: %s" % (path, e))
         data = []
         reg_start_idx = None
         for i, line in enumerate(raw_lines):
@@ -291,7 +291,7 @@ class RegisterMap():
                 # prepare the line
                 line_data = [s.strip() for s in line.split("|")[1:-1]]
                 if len(line_data) != 7:
-                    raise CorsairError("Not enough / too much columns in line %d. Plese fix!" % (i + 1))
+                    raise MarauderError("Not enough / too much columns in line %d. Plese fix!" % (i + 1))
                 # extract register properties
                 reg["address"] = line_data[0] if line_data[0] else None
                 reg["name"] = line_data[1]
@@ -303,35 +303,35 @@ class RegisterMap():
                 reg["description"] = line_data[6]
                 data.append(reg)
         if not reg_start_idx:
-            raise CorsairError("Can't find table with registers!")
+            raise MarauderError("Can't find table with registers!")
         try:
             self._fill_from_file_data(data, path)
-        except CorsairError:
+        except MarauderError:
             raise
         except (ValueError, TypeError) as e:
-            raise CorsairError("Can't read register map from file '%s': %s" % (path, e))
+            raise MarauderError("Can't read register map from file '%s': %s" % (path, e))
 
     def _fill_from_file_data(self, data, path=None):
         """Fill register map with data from file.
 
-        :raises CorsairError: on any problem with file data structure or contents
+        :raises MarauderError: on any problem with file data structure or contents
         """
         if not isinstance(data, list):
-            raise CorsairError("Register map in file '%s' must be a list of registers!" % path)
+            raise MarauderError("Register map in file '%s' must be a list of registers!" % path)
         self._regs = []
         for data_reg in data:
             if not isinstance(data_reg, dict):
-                raise CorsairError("Register in file '%s' must be a dictionary, but '%s' provided!" %
+                raise MarauderError("Register in file '%s' must be a dictionary, but '%s' provided!" %
                                    (path, type(data_reg)))
             if 'bitfields' not in data_reg.keys():
-                raise CorsairError("Missing 'bitfields' in the register entry '%s' of the file '%s'!" %
+                raise MarauderError("Missing 'bitfields' in the register entry '%s' of the file '%s'!" %
                                    (data_reg.get('name'), path))
             if not isinstance(data_reg['bitfields'], list):
-                raise CorsairError("'bitfields' of the register '%s' in file '%s' must be a list of bitfields!" %
+                raise MarauderError("'bitfields' of the register '%s' in file '%s' must be a list of bitfields!" %
                                    (data_reg.get('name'), path))
             for data_bf in data_reg['bitfields']:
                 if not isinstance(data_bf, dict):
-                    raise CorsairError("Bitfield in file '%s' must be a dictionary, but '%s' provided!" %
+                    raise MarauderError("Bitfield in file '%s' must be a dictionary, but '%s' provided!" %
                                        (path, type(data_bf)))
             try:
                 data_reg_filtered = {k: v for k, v in data_reg.items() if k != 'bitfields'}
@@ -344,7 +344,7 @@ class RegisterMap():
                             bf.add_enums(EnumValue(**data_enum))
                     reg.add_bitfields(bf)
                 self.add_registers(reg)
-            except CorsairError:
+            except MarauderError:
                 raise
             except (ValueError, TypeError) as e:
-                raise CorsairError("Can't read register map from file '%s': %s" % (path, e))
+                raise MarauderError("Can't read register map from file '%s': %s" % (path, e))

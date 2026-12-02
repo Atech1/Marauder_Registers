@@ -1,6 +1,6 @@
 == Register map
 
-Created with https://github.com/esynr3z/corsair[Corsair] vgit-latest.
+Created with https://github.com/esynr3z/corsair[Marauder] v1.1.0.
 
 === Conventions
 

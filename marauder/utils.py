@@ -3,7 +3,7 @@
 
 """Utility functions and classes
 
-Imported by every corsair module, so only standard library imports are
+Imported by every marauder module, so only standard library imports are
 allowed here to keep the module import graph free of cycles. High level
 helpers that need model classes import them inside function bodies.
 """
@@ -138,9 +138,9 @@ def cmp_name(name, globcfg=None):
 def create_template_simple(globcfg=None):
     """Generate simple register map template
 
-    :param globcfg: global configuration for the register map (see :func:`corsair.config.default_globcfg`)
+    :param globcfg: global configuration for the register map (see :func:`marauder.config.default_globcfg`)
     """
-    # deferred import to keep utils free of corsair module dependencies
+    # deferred import to keep utils free of marauder module dependencies
     from .reg import Register
     from .bitfield import BitField
     from .regmap import RegisterMap
@@ -165,9 +165,9 @@ def create_template_simple(globcfg=None):
 def create_template(globcfg=None):
     """Generate register map template
 
-    :param globcfg: global configuration for the register map (see :func:`corsair.config.default_globcfg`)
+    :param globcfg: global configuration for the register map (see :func:`marauder.config.default_globcfg`)
     """
-    # deferred import to keep utils free of corsair module dependencies
+    # deferred import to keep utils free of marauder module dependencies
     from .reg import Register
     from .bitfield import BitField
     from .enum import EnumValue

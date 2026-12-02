@@ -5,7 +5,7 @@
 """
 
 from . import utils
-from .exceptions import CorsairError
+from .exceptions import MarauderError
 
 
 class EnumValue():
@@ -74,7 +74,7 @@ class EnumValue():
     @name.setter
     def name(self, value):
         if not utils.is_str(value):
-            raise CorsairError(
+            raise MarauderError(
                 "'name' attribute has to be 'str', but '%s' provided for the enum!" % type(value))
         self._name = value
 
@@ -95,16 +95,16 @@ class EnumValue():
     @description.setter
     def description(self, value):
         if not utils.is_str(value):
-            raise CorsairError("'description' attribute has to be 'str', but '%s' provided for the '%s' enum!" %
+            raise MarauderError("'description' attribute has to be 'str', but '%s' provided for the '%s' enum!" %
                                (type(value), self.name))
         self._description = value
 
     def validate(self):
         """Validate parameters of the enum.
 
-        :raises CorsairError: on any problem with enum attributes
+        :raises MarauderError: on any problem with enum attributes
         """
         # value type
         if not utils.is_non_neg_int(self.value):
-            raise CorsairError("Enum value '%s' for '%s' enum is wrong! Only non-negative integers are allowed." %
+            raise MarauderError("Enum value '%s' for '%s' enum is wrong! Only non-negative integers are allowed." %
                                (self.value, self.name))

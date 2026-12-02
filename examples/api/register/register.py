@@ -5,7 +5,7 @@
 """
 
 import copy
-from corsair import BitField, CorsairError, Register, RegisterMap, config
+from marauder import BitField, MarauderError, Register, RegisterMap, config
 
 # create
 csr_cnt = Register('CNT', 'Counter for some events', 0x10)
@@ -79,7 +79,7 @@ try:
     rega.add_bitfields(BitField('BFA', 'Bitfield A', lsb=0, width=32))
     # a bit field must fit into interface data width of a register map it's added to
     rmap.add_registers(rega)
-except CorsairError as e:
+except MarauderError as e:
     print(e)
 
 # add extra properties

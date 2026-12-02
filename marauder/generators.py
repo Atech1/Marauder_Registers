@@ -4,9 +4,9 @@
 """Output file generators
 
 Generators take a register map and a global configuration (``globcfg``
-dictionary, see :func:`corsair.config.default_globcfg`) explicitly. If no
+dictionary, see :func:`marauder.config.default_globcfg`) explicitly. If no
 ``globcfg`` kwarg is provided, then a configuration of the register map
-(:attr:`corsair.RegisterMap.globcfg`) is used. If there is no register map
+(:attr:`marauder.RegisterMap.globcfg`) is used. If there is no register map
 either, then default parameters are applied.
 """
 
@@ -16,21 +16,18 @@ import jinja2
 import wavedrom
 from . import utils
 from . import config
-from .exceptions import CorsairError
+from .exceptions import MarauderError
 from .regmap import RegisterMap
 from pathlib import Path
 
-try:
-    from ._version import version as __version__
-except (ImportError, ModuleNotFoundError):
-    __version__ = 'git-latest'
+from ._version import version as __version__
 
 
 class Generator():
     """Base generator class.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param globcfg: Dictionary with global configuration. If not provided, then
         configuration of the register map is used, or default parameters otherwise.
     :type globcfg: dict, None
@@ -50,7 +47,7 @@ class Generator():
     def generate(self):
         """Do file generation.
 
-        :raises CorsairError: on any problem with generator or register map parameters
+        :raises MarauderError: on any problem with generator or register map parameters
         """
         pass
 
@@ -59,17 +56,17 @@ class Generator():
 
         Register map is validated separately by :meth:`validate_rmap`.
 
-        :raises CorsairError: on any problem with global configuration
+        :raises MarauderError: on any problem with global configuration
         """
         config.validate_globcfg(self.globcfg)
 
     def validate_rmap(self):
         """Validate register map object.
 
-        :raises CorsairError: if a register map is not valid
+        :raises MarauderError: if a register map is not valid
         """
         if not isinstance(self.rmap, RegisterMap):
-            raise CorsairError("Register map has to be '%s', but '%s' was provided for '%s' generator!" %
+            raise MarauderError("Register map has to be '%s', but '%s' was provided for '%s' generator!" %
                                (repr(RegisterMap()), repr(self.rmap), self._name()))
         self.rmap.validate()
 
@@ -161,7 +158,7 @@ class Json(Generator):
     """Dump register map to a JSON file.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param globcfg: Dictionary with global configuration
@@ -188,7 +185,7 @@ class Yaml(Generator):
     """Dump register map to a YAML file.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param globcfg: Dictionary with global configuration
@@ -221,7 +218,7 @@ class Txt(Generator):
     Note: only registers with single bitfield are allowed.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param globcfg: Dictionary with global configuration
@@ -238,7 +235,7 @@ class Txt(Generator):
         self.validate_rmap()
         for reg in self.rmap:
             if len(reg) > 1:
-                raise CorsairError("Only registers with single bitfield are allowed for %s generator." % self._name())
+                raise MarauderError("Only registers with single bitfield are allowed for %s generator." % self._name())
         # prepare template strings
         data_w = self.globcfg['data_width']
         address_w = self.globcfg['address_width']
@@ -281,7 +278,7 @@ class Verilog(Generator, Jinja2):
     """Create Verilog file with register map.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param read_filler: Numeric value to return if wrong address was read
@@ -302,7 +299,7 @@ class Verilog(Generator, Jinja2):
         super().validate()
         self.validate_rmap()
         if self.interface not in ['axil', 'apb', 'amm', 'lb']:
-            raise CorsairError("Unknown '%s' interface!" % (self.interface))
+            raise MarauderError("Unknown '%s' interface!" % (self.interface))
 
     def generate(self):
         # validate parameters
@@ -310,7 +307,7 @@ class Verilog(Generator, Jinja2):
         # prepare jinja2
         j2_template = 'regmap_verilog.j2'
         j2_vars = {}
-        j2_vars['corsair_ver'] = __version__
+        j2_vars['marauder_ver'] = __version__
         j2_vars['rmap'] = self.rmap
         j2_vars['module_name'] = utils.get_file_name(self.path)
         j2_vars['read_filler'] = utils.str2int(self.read_filler)
@@ -324,7 +321,7 @@ class Vhdl(Generator, Jinja2):
     """Create VHDL file with register map.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param read_filler: Numeric value to return if wrong address was read
@@ -345,7 +342,7 @@ class Vhdl(Generator, Jinja2):
         super().validate()
         self.validate_rmap()
         if self.interface not in ['axil', 'apb', 'amm', 'lb']:
-            raise CorsairError("Unknown '%s' interface!" % (self.interface))
+            raise MarauderError("Unknown '%s' interface!" % (self.interface))
 
     def generate(self):
         # validate parameters
@@ -353,7 +350,7 @@ class Vhdl(Generator, Jinja2):
         # prepare jinja2
         j2_template = 'regmap_vhdl.j2'
         j2_vars = {}
-        j2_vars['corsair_ver'] = __version__
+        j2_vars['marauder_ver'] = __version__
         j2_vars['rmap'] = self.rmap
         j2_vars['module_name'] = utils.get_file_name(self.path)
         j2_vars['read_filler'] = utils.str2int(self.read_filler)
@@ -367,7 +364,7 @@ class VerilogHeader(Generator, Jinja2):
     """Create Verilog header file with register map defines.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param prefix: Prefix for the all defines. If empty output file name will be used.
@@ -391,7 +388,7 @@ class VerilogHeader(Generator, Jinja2):
         # prepare jinja2
         j2_template = 'verilog_header.j2'
         j2_vars = {}
-        j2_vars['corsair_ver'] = __version__
+        j2_vars['marauder_ver'] = __version__
         j2_vars['rmap'] = self.rmap
         j2_vars['prefix'] = self.prefix.upper()
         j2_vars['file_name'] = utils.get_file_name(self.path)
@@ -404,7 +401,7 @@ class CHeader(Generator, Jinja2):
     """Create C header file with register map defines.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param prefix: Prefix for the all defines and types. If empty output file name will be used.
@@ -423,7 +420,7 @@ class CHeader(Generator, Jinja2):
         self.validate_rmap()
         data_width_allowed = [8, 16, 32, 64]
         if self.globcfg['data_width'] not in data_width_allowed:
-            raise CorsairError("For %s generator, global 'data_width' must be one of '%s', but current is %s" %
+            raise MarauderError("For %s generator, global 'data_width' must be one of '%s', but current is %s" %
                                (self._name(), data_width_allowed, self.globcfg['data_width']))
 
     def generate(self):
@@ -432,7 +429,7 @@ class CHeader(Generator, Jinja2):
         # prepare jinja2
         j2_template = 'c_header.j2'
         j2_vars = {}
-        j2_vars['corsair_ver'] = __version__
+        j2_vars['marauder_ver'] = __version__
         j2_vars['rmap'] = self.rmap
         j2_vars['prefix'] = self.prefix.upper()
         j2_vars['file_name'] = utils.get_file_name(self.path)
@@ -445,7 +442,7 @@ class SystemVerilogPackage(Generator, Jinja2):
     """Create SystemVerilog package with register map parameters.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param prefix: Prefix for the all parameters and types. If empty output file name will be used.
@@ -469,7 +466,7 @@ class SystemVerilogPackage(Generator, Jinja2):
         # prepare jinja2
         j2_template = 'sv_package.j2'
         j2_vars = {}
-        j2_vars['corsair_ver'] = __version__
+        j2_vars['marauder_ver'] = __version__
         j2_vars['rmap'] = self.rmap
         j2_vars['prefix'] = self.prefix.upper()
         j2_vars['file_name'] = utils.get_file_name(self.path)
@@ -482,7 +479,7 @@ class LbBridgeVerilog(Generator, Jinja2):
     """Create Verilog file with bridge to Local Bus.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param bridge_type: Bridge protocol. Use one of `axil`, `apb`, `amm`.
@@ -500,7 +497,7 @@ class LbBridgeVerilog(Generator, Jinja2):
         # bridges don't use a register map, but global configuration is still validated
         super().validate()
         if self.bridge_type not in ['axil', 'apb', 'amm']:
-            raise CorsairError("Unknown '%s' bridge type!" % (self.bridge_type))
+            raise MarauderError("Unknown '%s' bridge type!" % (self.bridge_type))
 
     def generate(self):
         # validate parameters
@@ -514,7 +511,7 @@ class LbBridgeVerilog(Generator, Jinja2):
         else:
             j2_template = 'amm2lb_verilog.j2'
         j2_vars = {}
-        j2_vars['corsair_ver'] = __version__
+        j2_vars['marauder_ver'] = __version__
         j2_vars['module_name'] = utils.get_file_name(self.path)
         j2_vars['config'] = self.globcfg
         # render
@@ -525,7 +522,7 @@ class LbBridgeVhdl(Generator, Jinja2):
     """Create VHDL file with bridge to Local Bus.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param bridge_type: Bridge protocol. Use one of `axil`, `apb`, `amm`.
@@ -543,7 +540,7 @@ class LbBridgeVhdl(Generator, Jinja2):
         # bridges don't use a register map, but global configuration is still validated
         super().validate()
         if self.bridge_type not in ['axil', 'apb', 'amm']:
-            raise CorsairError("Unknown '%s' bridge type!" % (self.bridge_type))
+            raise MarauderError("Unknown '%s' bridge type!" % (self.bridge_type))
 
     def generate(self):
         # validate parameters
@@ -557,7 +554,7 @@ class LbBridgeVhdl(Generator, Jinja2):
         else:
             j2_template = 'amm2lb_vhdl.j2'
         j2_vars = {}
-        j2_vars['corsair_ver'] = __version__
+        j2_vars['marauder_ver'] = __version__
         j2_vars['module_name'] = utils.get_file_name(self.path)
         j2_vars['config'] = self.globcfg
         # render
@@ -568,7 +565,7 @@ class Markdown(Generator, Jinja2, Wavedrom):
     """Create documentation for a register map in Markdown.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param title: Document title
@@ -603,7 +600,7 @@ class Markdown(Generator, Jinja2, Wavedrom):
         # prepare jinja2
         j2_template = 'regmap_md.j2'
         j2_vars = {}
-        j2_vars['corsair_ver'] = __version__
+        j2_vars['marauder_ver'] = __version__
         j2_vars['rmap'] = self.rmap
         j2_vars['print_images'] = utils.str2bool(self.print_images)
         j2_vars['print_conventions'] = utils.str2bool(self.print_conventions)
@@ -622,7 +619,7 @@ class Asciidoc(Generator, Jinja2, Wavedrom):
     """Create documentation for a register map in AsciiDoc.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param title: Document title
@@ -657,7 +654,7 @@ class Asciidoc(Generator, Jinja2, Wavedrom):
         # prepare jinja2
         j2_template = 'regmap_asciidoc.j2'
         j2_vars = {}
-        j2_vars['corsair_ver'] = __version__
+        j2_vars['marauder_ver'] = __version__
         j2_vars['rmap'] = self.rmap
         j2_vars['print_images'] = utils.str2bool(self.print_images)
         j2_vars['print_conventions'] = utils.str2bool(self.print_conventions)
@@ -676,7 +673,7 @@ class Python(Generator, Jinja2):
     """Create Python file to access register map via some interface.
 
     :param rmap: Register map object
-    :type rmap: :class:`corsair.RegisterMap`
+    :type rmap: :class:`marauder.RegisterMap`
     :param path: Path to the output file
     :type path: str
     :param globcfg: Dictionary with global configuration
@@ -697,7 +694,7 @@ class Python(Generator, Jinja2):
         # prepare jinja2
         j2_template = 'regmap_py.j2'
         j2_vars = {}
-        j2_vars['corsair_ver'] = __version__
+        j2_vars['marauder_ver'] = __version__
         j2_vars['rmap'] = self.rmap
         j2_vars['config'] = self.globcfg
         # render

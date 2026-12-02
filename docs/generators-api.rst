@@ -6,7 +6,7 @@ Generators
 
 Generator
 =========
-.. autoclass:: corsair.generators.Generator
+.. autoclass:: marauder.generators.Generator
    :members:
    :undoc-members:
    :inherited-members:
@@ -14,7 +14,7 @@ Generator
 
 Jinja2
 ======
-.. autoclass:: corsair.generators.Jinja2
+.. autoclass:: marauder.generators.Jinja2
    :members:
    :undoc-members:
    :inherited-members:
@@ -22,7 +22,7 @@ Jinja2
 
 Wavedrom
 ========
-.. autoclass:: corsair.generators.Wavedrom
+.. autoclass:: marauder.generators.Wavedrom
    :members:
    :undoc-members:
    :inherited-members:
@@ -30,7 +30,7 @@ Wavedrom
 
 Json
 ====
-.. autoclass:: corsair.generators.Json
+.. autoclass:: marauder.generators.Json
    :members:
    :undoc-members:
    :inherited-members:
@@ -38,7 +38,7 @@ Json
 
 Yaml
 ====
-.. autoclass:: corsair.generators.Yaml
+.. autoclass:: marauder.generators.Yaml
    :members:
    :undoc-members:
    :inherited-members:
@@ -46,7 +46,7 @@ Yaml
 
 Txt
 ===
-.. autoclass:: corsair.generators.Txt
+.. autoclass:: marauder.generators.Txt
    :members:
    :undoc-members:
    :inherited-members:
@@ -54,7 +54,7 @@ Txt
 
 Verilog
 =======
-.. autoclass:: corsair.generators.Verilog
+.. autoclass:: marauder.generators.Verilog
    :members:
    :undoc-members:
    :inherited-members:
@@ -62,7 +62,7 @@ Verilog
 
 Vhdl
 =======
-.. autoclass:: corsair.generators.Vhdl
+.. autoclass:: marauder.generators.Vhdl
    :members:
    :undoc-members:
    :inherited-members:
@@ -70,7 +70,7 @@ Vhdl
 
 VerilogHeader
 =============
-.. autoclass:: corsair.generators.VerilogHeader
+.. autoclass:: marauder.generators.VerilogHeader
    :members:
    :undoc-members:
    :inherited-members:
@@ -78,7 +78,7 @@ VerilogHeader
 
 CHeader
 =======
-.. autoclass:: corsair.generators.CHeader
+.. autoclass:: marauder.generators.CHeader
    :members:
    :undoc-members:
    :inherited-members:
@@ -86,7 +86,7 @@ CHeader
 
 SystemVerilogPackage
 ====================
-.. autoclass:: corsair.generators.SystemVerilogPackage
+.. autoclass:: marauder.generators.SystemVerilogPackage
    :members:
    :undoc-members:
    :inherited-members:
@@ -94,7 +94,7 @@ SystemVerilogPackage
 
 Markdown
 ========
-.. autoclass:: corsair.generators.Markdown
+.. autoclass:: marauder.generators.Markdown
    :members:
    :undoc-members:
    :inherited-members:
@@ -102,7 +102,7 @@ Markdown
 
 Asciidoc
 ========
-.. autoclass:: corsair.generators.Asciidoc
+.. autoclass:: marauder.generators.Asciidoc
    :members:
    :undoc-members:
    :inherited-members:
@@ -110,7 +110,7 @@ Asciidoc
 
 Python
 ======
-.. autoclass:: corsair.generators.Python
+.. autoclass:: marauder.generators.Python
    :members:
    :undoc-members:
    :inherited-members:
@@ -118,7 +118,7 @@ Python
 
 LbBridgeVerilog
 ===============
-.. autoclass:: corsair.generators.LbBridgeVerilog
+.. autoclass:: marauder.generators.LbBridgeVerilog
    :members:
    :undoc-members:
    :inherited-members:
@@ -126,7 +126,7 @@ LbBridgeVerilog
 
 LbBridgeVhdl
 ============
-.. autoclass:: corsair.generators.LbBridgeVhdl
+.. autoclass:: marauder.generators.LbBridgeVhdl
    :members:
    :undoc-members:
    :inherited-members:

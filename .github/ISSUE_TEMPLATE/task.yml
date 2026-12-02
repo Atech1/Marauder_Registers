@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for your interest in Corsair!
+        Thanks for your interest in Marauder!
 
         Issues are used solely for task management. If you’d like to report a bug, request a feature, or ask for clarification, please start a conversation in [GitHub Discussions](https://github.com/esynr3z/corsair/discussions/categories/questions) instead.
   - type: checkboxes

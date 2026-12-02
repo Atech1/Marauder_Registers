@@ -1,4 +1,4 @@
-// Created with Corsair vgit-latest
+// Created with Marauder v1.1.0
 package regs_pkg;
 
 parameter CSR_BASE_ADDR = 0;

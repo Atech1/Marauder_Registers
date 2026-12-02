@@ -1,4 +1,4 @@
-# Corsair
+# Marauder
 
 > ### 🏴‍☠️ This is Marauder — a maintained fork of Corsair
 >
@@ -8,16 +8,12 @@
 >
 > Bug reports, feature requests and pull requests are all welcome here. Huge thanks to [@esynr3z](https://github.com/esynr3z) for building Corsair in the first place — Marauder exists entirely on that foundation, and the original MIT license and attribution are retained.
 
-![corsair_logo](docs/img/logo.png)
-
-[![Documentation Status](https://readthedocs.org/projects/corsair/badge/?version=latest)](https://corsair.readthedocs.io/en/latest/?badge=latest)
-![PyTest Status](https://github.com/esynr3z/corsair/workflows/pytest/badge.svg)
-[![PyPI version](https://badge.fury.io/py/corsair.svg)](https://badge.fury.io/py/corsair)
+![marauder_logo](docs/img/logo.png)
 
 
-Corsair is a tool that makes it easy to create and maintain control and status register (CSR) map for any HDL project. It allows you to describe your register map in a single file and then generate HDL code, headers, documentation and other things. This effectively eliminates any mismatches between hardware, software and documentation of your IP-core.
+Marauder is a tool that makes it easy to create and maintain control and status register (CSR) map for any HDL project. It allows you to describe your register map in a single file and then generate HDL code, headers, documentation and other things. This effectively eliminates any mismatches between hardware, software and documentation of your IP-core.
 
-![corsair_flow](docs/img/corsair_flow.png)
+![marauder_flow](docs/img/marauder_flow.png)
 
 ## Features
 
@@ -27,9 +23,9 @@ Corsair is a tool that makes it easy to create and maintain control and status r
 - Documentation generation: Markdown, AsciiDoc
 - Generation of software-related files: C header, Python module
 - Extensibility: support of external file generators
-- API: creation of custom workflow with corsair API
+- API: creation of custom workflow with marauder API
 
-Corsair documentation is on the [ReadTheDocs.io](https://corsair.readthedocs.io).
+The documentation is in the [docs](docs/index.rst) directory of this repository (Sphinx sources).
 
 ## Install
 
@@ -39,7 +35,7 @@ If there any permissions issues, add `--user` key to the installation scripts.
 To install the latest stable release:
 
 ```sh
-python3 -m pip install -U corsair
+python3 -m pip install -U marauder
 ```
 
 ## Quick start
@@ -47,7 +43,7 @@ python3 -m pip install -U corsair
 The best way to start is to create templates. You can create one for a register map in a format you like (choose onе from `json`, `yaml`, `txt`) :
 
 ```sh
-corsair -t yaml
+marauder -t yaml
 ```
 
 This generates two files: one for register map in the format specified `regs.yaml`, and other for configuration - `csrconfig`.
@@ -79,9 +75,9 @@ regmap:
             value: 2
 ```
 
-To know more about registers, bit fields and their attributes please check the [Register map](https://corsair.readthedocs.io/en/latest/regmap.html) documentation page.
+To know more about registers, bit fields and their attributes please check the [Register map](docs/regmap.rst) documentation page.
 
-Corsair is configuration-file-oriented tool. By default, it uses INI configuration file `csrconfig`. It specifies all the things needed for generation - input register map file, global parameters and output files (also called targets). It may looks like this:
+Marauder is configuration-file-oriented tool. By default, it uses INI configuration file `csrconfig`. It specifies all the things needed for generation - input register map file, global parameters and output files (also called targets). It may looks like this:
 
 ```ini
 [globcfg]
@@ -99,12 +95,12 @@ path = regs.h
 generator = CHeader
 ```
 
-Check the [Configuration file](https://corsair.readthedocs.io/en/latest/config.html) page to get more details about `csrconfig` and the [Introduction](https://corsair.readthedocs.io/en/latest/introduction.html) page to get general information about workflow.
+Check the [Configuration file](docs/config.rst) page to get more details about `csrconfig` and the [Introduction](docs/introduction.rst) page to get general information about workflow.
 
-`csrconfig` also acts like a build script for corsair, so just run in the directory with `csrconfig` file:
+`csrconfig` also acts like a build script for marauder, so just run in the directory with `csrconfig` file:
 
 ```sh
-corsair
+marauder
 ```
 
 And then all the magic happens.
@@ -112,15 +108,17 @@ And then all the magic happens.
 There are some additional options for overriding working directory, register map or configuration file - to get help simply run
 
 ```sh
-corsair -h
+marauder -h
 ```
 
 If you looking for some more examples please check `examples` folder.
 
 ## Development
 
-Please follow the [Developer's Guide](https://corsair.readthedocs.io/en/latest/contributing.html).
+Please follow the [Developer's Guide](docs/contributing.rst).
 
 ## License
 
-Corsair is licensed under [MIT License](LICENSE.txt).
+Marauder is licensed under [MIT License](LICENSE.txt).
+
+Corsair, the tool Marauder is forked from, was created by [@esynr3z](https://github.com/esynr3z) and is licensed under the MIT license as well.

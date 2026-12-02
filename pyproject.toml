@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marauder"
+description = "Control and status register (CSR) map generator for HDL projects"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Marauder Maintainer" },
+    { name = "esynr3z" },
+]
+keywords = ["fpga", "hdl", "verilog", "vhdl", "csr", "register-map", "bitfield"]
+dynamic = ["version"]
+requires-python = ">=3.8"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Embedded Systems",
+    "Topic :: Software Development :: Code Generators",
+]
+dependencies = [
+    "pyyaml>=5.1",
+    "jinja2",
+    "wavedrom",
+]
+
+[project.urls]
+Homepage = "https://github.com/esynr3z/corsair"
+Documentation = "https://github.com/esynr3z/corsair/tree/master/docs"
+
+[project.scripts]
+marauder = "marauder.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "marauder._version.version" }
+
+[tool.setuptools.packages.find]
+include = ["marauder*"]
+exclude = ["tests*", "examples*", "docs*"]
+
+[tool.setuptools.package-data]
+marauder = ["templates/*.j2"]

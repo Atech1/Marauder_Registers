@@ -4,12 +4,12 @@
 Introduction
 ============
 
-Corsair is a tool that makes it easy to create and maintain control and status register (CSR) map for any HDL project.
+Marauder is a tool that makes it easy to create and maintain control and status register (CSR) map for any HDL project.
 It allows you to describe your register map in a single file and then generate HDL code, headers, documentation and other things.
 This effectively eliminates any mismatches between hardware, software and documentation of your IP-core.
 
-.. image:: img/corsair_flow.png
-    :alt: Corsair flow
+.. image:: img/marauder_flow.png
+    :alt: Marauder flow
     :align: center
 
 Features
@@ -21,7 +21,7 @@ Features
 * Documentation generation: Markdown, AsciiDoc
 * Generation of software-related files: C header, Python module
 * Extensibility: support of external file generators
-* API: creation of custom workflow with corsair API
+* API: creation of custom workflow with marauder API
 
 
 Installing
@@ -31,22 +31,22 @@ Install the latest stable version from pypi:
 
 ::
 
-    python3 -m pip install -U corsair
+    python3 -m pip install -U marauder
 
 Using the CLI
 =============
 
-Corsair workflow is clean and straight-forward:
+Marauder workflow is clean and straight-forward:
 
 * describe your register map in one of the supported formats (check this :ref:`page <regmap>` to get more details)
 * create configuration file ``csrconfig`` (configuration file is explained :ref:`here <config>`)
-* run ``corsair`` to generate all needed artifacts
+* run ``marauder`` to generate all needed artifacts
 
 Good point for start is to generate templates. For example, to generate YAML register map template just run:
 
 .. code-block:: bash
 
-    corsair -t yaml
+    marauder -t yaml
 
 You will have the following catalog structure:
 
@@ -55,35 +55,35 @@ You will have the following catalog structure:
     ./csrconfig
     ./regs.yaml
 
-To get all the generation artifacts simply run corsair:
+To get all the generation artifacts simply run marauder:
 
 .. code-block:: bash
 
-    corsair
+    marauder
 
-You can run corsair from other directory. For example, if your configuration file is under ``project/ip-core/csrconfig``:
+You can run marauder from other directory. For example, if your configuration file is under ``project/ip-core/csrconfig``:
 
 .. code-block:: bash
 
-    corsair project/ip-core
+    marauder project/ip-core
 
 If your ``csrconfig`` has other name you can try this:
 
 .. code-block:: bash
 
-    corsair -c my.csrconfig
+    marauder -c my.csrconfig
 
 If your ``csrconfig`` has no definition for the register map path you can specify it explicitly:
 
 .. code-block:: bash
 
-    corsair -r uart.txt
+    marauder -r uart.txt
 
 Using the API
 =============
 
-You can use corsair classes to build your own workflow inside a Python script.
-Demonstration of this can be found `here <https://github.com/esynr3z/corsair/tree/master/examples/api/demo>`_.
+You can use marauder classes to build your own workflow inside a Python script.
+Demonstration of this can be found `here <../examples/api/demo>`_.
 
 More information about internal classes can be found in the API section:
 
@@ -94,4 +94,4 @@ More information about internal classes can be found in the API section:
 Examples
 ========
 
-Check the `examples <https://github.com/esynr3z/corsair/tree/master/examples>`_ directory to see how corsair works.
+Check the `examples <../examples>`_ directory to see how marauder works.

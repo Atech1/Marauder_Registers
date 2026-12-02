@@ -1,5 +1,5 @@
 ==============
-Corsair manual
+Marauder manual
 ==============
 
 .. toctree::

@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, '../..')
 import pytest
 from sim import Simulator, CliArgs, path_join, parent_dir
-import corsair
+import marauder
 
 
 TEST_DIR = parent_dir(__file__)
@@ -16,7 +16,7 @@ TEST_DIR = parent_dir(__file__)
 
 def make_globcfg(reset=None):
     """Create a global configuration for bridge generation."""
-    globcfg = corsair.config.default_globcfg()
+    globcfg = marauder.config.default_globcfg()
     if reset is not None:
         globcfg['register_reset'] = reset
     return globcfg
@@ -26,10 +26,10 @@ def gen_bridge(tmpdir, bridge, reset, hdl):
     globcfg = make_globcfg(reset)
     if hdl == 'vhdl':
         bridge_path = path_join(tmpdir, '%s2lb.vhd' % bridge)
-        corsair.generators.LbBridgeVhdl(path=bridge_path, bridge_type=bridge, globcfg=globcfg).generate()
+        marauder.generators.LbBridgeVhdl(path=bridge_path, bridge_type=bridge, globcfg=globcfg).generate()
     else:
         bridge_path = path_join(tmpdir, '%s2lb.v' % bridge)
-        corsair.generators.LbBridgeVerilog(path=bridge_path, bridge_type=bridge, globcfg=globcfg).generate()
+        marauder.generators.LbBridgeVerilog(path=bridge_path, bridge_type=bridge, globcfg=globcfg).generate()
     return bridge_path
 
 
